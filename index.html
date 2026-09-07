@@ -6,6 +6,8 @@
 <title>گیم‌فکتوری — بازی‌هایی که با هوش مصنوعی ساخته می‌شن</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<!-- فونت نزدیک به فونت رسمی مایکت (IRANYekanX از CDN رایگان) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/iran-yekan-x-webfont@v4.0.0/dist/font-face.css">
 <style>
   :root{
     --bg: #FFFFFF;
@@ -18,6 +20,7 @@
     --sage: #1F7A45;
     --line: rgba(20,36,26,0.14);
     --radius: 3px;
+    --font: 'IRANYekanX', 'Vazirmatn', sans-serif;
   }
   *{ box-sizing: border-box; }
   html{ scroll-behavior: smooth; }
@@ -25,7 +28,7 @@
     margin:0;
     background: var(--bg);
     color: var(--ink);
-    font-family: 'Vazirmatn', sans-serif;
+    font-family: var(--font);
     font-weight: 400;
     line-height: 1.7;
   }
@@ -59,12 +62,37 @@
     transition: border-color .2s ease, color .2s ease;
   }
   .nav-links a:hover{ color: var(--ink); border-color: var(--accent); }
+  .nav-actions{ display:flex; align-items:center; gap: 14px; }
+  .settings-dropdown{ position: relative; }
+  .settings-icon-btn{
+    width: 42px; height: 42px; border-radius: 50%; flex-shrink:0;
+    background: var(--sage); display:flex; align-items:center; justify-content:center;
+    transition: background .2s ease, transform .15s ease; border:none; cursor:pointer; padding:0;
+  }
+  .settings-icon-btn svg{ width: 20px; height: 20px; }
+  .settings-icon-btn:hover{ background: var(--accent); transform: translateY(-1px); }
+
+  .settings-panel{
+    position: absolute; top: calc(100% + 12px); left: 0; width: 300px;
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(20,36,26,0.16); padding: 20px;
+    opacity: 0; visibility: hidden; transform: translateY(-8px);
+    transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+    z-index: 20;
+  }
+  .settings-panel.open{ opacity: 1; visibility: visible; transform: translateY(0); }
+  .settings-panel h4{ margin: 0 0 2px; font-size: 1rem; }
+  .settings-panel-sub{ display:block; color: var(--ink-soft); font-size: 0.8rem; margin-bottom: 16px; }
+  @media (max-width: 480px){
+    .settings-panel{ left: auto; right: -60px; width: 260px; }
+  }
   .btn{
     display:inline-block; padding: 11px 22px;
     background: var(--accent); color: #FFFFFF;
     border-radius: var(--radius); text-decoration:none;
     font-weight:700; font-size: 0.92rem; border: none; cursor:pointer;
     transition: background .2s ease, transform .15s ease;
+    font-family: var(--font);
   }
   .btn:hover{ background: var(--accent-soft); }
   .btn:active{ transform: translateY(1px); }
@@ -85,7 +113,7 @@
   .hero p{ color: var(--ink-soft); font-size: 1.08rem; max-width: 46ch; margin: 0 0 30px; }
   .hero-actions{ display:flex; gap: 14px; }
 
-  .section-head{ margin-bottom: 46px; max-width: 60ch; }
+  .section-head{ margin-bottom: 36px; max-width: 60ch; }
   .section-head h2{ font-size: 1.9rem; font-weight:900; margin:0 0 12px; }
   .section-head p{ color: var(--ink-soft); margin:0; }
 
@@ -107,39 +135,123 @@
   .step h3{ font-size: 1.15rem; margin: 0 0 10px; font-weight:700; }
   .step p{ color: var(--ink-soft); font-size: 0.95rem; margin:0; }
 
-  /* GAMES */
+  /* GAMES — بخش اول: فقط یک دکمه بزرگ */
   .games{ padding: 20px 0 90px; border-top: 1px dashed var(--line); }
-  .filters{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 40px; }
-  .filter{
-    padding: 7px 16px; border-radius: 999px; border: 1px solid var(--line);
-    background: var(--card); font-size: 0.82rem; color: var(--ink-soft);
-    cursor:pointer; transition: all .2s ease; text-decoration:none;
+  .games-launch{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; gap: 18px; padding: 70px 24px;
+    background: var(--card); border: 1px dashed var(--line); border-radius: 10px;
   }
-  .filter.active, .filter:hover{ border-color: var(--accent); color: var(--accent); }
-
-  .category-block{ margin-bottom: 40px; scroll-margin-top: 80px; }
-  .category-head{ display:flex; align-items:baseline; gap:10px; margin-bottom: 16px; }
-  .category-head h3{ font-size: 1.08rem; font-weight:800; margin:0; }
-  .category-head span{ font-size: 0.78rem; color: var(--ink-soft); }
-
-  .tile-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px; }
-  .game-tile{ cursor:pointer; text-align:center; }
-  .tile-thumb{
-    aspect-ratio: 1/1; border-radius: 12px; background: var(--card);
-    border: 1px solid var(--line); display:flex; align-items:center; justify-content:center;
-    overflow:hidden; transition: border-color .2s ease, transform .15s ease;
+  .games-launch p{ color: var(--ink-soft); margin:0; max-width: 44ch; font-size: 0.95rem; }
+  .games-big-btn{
+    display:inline-flex; align-items:center; gap: 12px;
+    padding: 20px 46px; font-size: 1.15rem; border-radius: 999px;
+    background: var(--accent); color:#fff; border:none; cursor:pointer;
+    font-family: var(--font); font-weight:700;
+    transition: background .2s ease, transform .15s ease;
   }
-  .tile-thumb img{ width:100%; height:100%; object-fit:cover; }
-  .tile-thumb svg{ width: 30px; height:30px; }
-  .game-tile:hover .tile-thumb{ border-color: var(--accent); transform: translateY(-2px); }
-  .tile-name{
-    margin-top: 6px; font-size: 0.72rem; color: var(--ink); line-height:1.3;
-    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  .games-big-btn:hover{ background: var(--accent-soft); transform: translateY(-2px); }
+  .games-big-btn svg{ width:22px; height:22px; }
+
+  .hero-skip{
+    margin-top: 22px; background:none; border:none; color: var(--ink-soft);
+    font-family: var(--font); font-size:0.86rem; cursor:pointer; text-decoration: underline;
+    text-underline-offset:3px;
+  }
+  .hero-skip:hover{ color: var(--accent); }
+
+  /* ===================== تنظیمات ===================== */
+  .settings-box{
+    background: var(--card); border:1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px; display:flex; align-items:center; justify-content:space-between; gap: 16px;
+  }
+  .settings-box p{ margin:0 0 4px; font-weight:700; font-size:0.86rem; }
+  .settings-box span{ color: var(--ink-soft); font-size:0.76rem; }
+  .toggle{ position:relative; width:46px; height:26px; flex-shrink:0; }
+  .toggle input{ opacity:0; width:100%; height:100%; position:absolute; margin:0; cursor:pointer; z-index:1; }
+  .toggle-track{
+    position:absolute; inset:0; background: var(--line); border-radius:999px; transition: background .2s ease;
+  }
+  .toggle-track::after{
+    content:''; position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%;
+    background:#fff; transition: transform .2s ease;
+  }
+  .toggle input:checked + .toggle-track{ background: var(--accent); }
+  .toggle input:checked + .toggle-track::after{ transform: translateX(-20px); }
+
+  /* پنل شبیه مایکت (چیدمان) */
+  .myket-panel{ margin-top: 26px; }
+  .myket-toolbar{
+    display:flex; gap: 12px; align-items:center; margin-bottom: 20px;
+    background: var(--bg); border:1px solid var(--line); border-radius: var(--radius);
+    padding: 10px 14px;
+  }
+  .myket-toolbar svg{ width:18px; height:18px; color: var(--ink-soft); flex-shrink:0; }
+  .myket-toolbar input{
+    flex:1; border:none; background:transparent; font-family: var(--font);
+    font-size:0.92rem; color: var(--ink); outline:none;
+  }
+  .myket-tabs{ display:flex; gap:8px; margin-bottom: 20px; flex-wrap:wrap; }
+  .myket-tab{
+    padding:7px 18px; border-radius:999px; border:1px solid var(--line);
+    background: var(--card); font-size:0.85rem; color: var(--ink-soft);
+    font-family: var(--font); cursor:pointer;
+  }
+  .myket-tab.active{ background: var(--accent); border-color:var(--accent); color:#fff; }
+
+  .myket-list{ display:flex; flex-direction:column; gap: 2px; background: var(--bg); border:1px solid var(--line); border-radius: var(--radius); overflow:hidden; }
+  .myket-row{
+    display:flex; align-items:center; gap: 14px; padding: 14px 16px;
+    border-bottom: 1px solid var(--line); cursor:pointer; transition: background .15s ease;
+  }
+  .myket-row:last-child{ border-bottom:none; }
+  .myket-row:hover{ background: var(--card); }
+  .myket-row-icon{
+    width:56px; height:56px; border-radius: 14px; flex-shrink:0;
+    background: repeating-linear-gradient(135deg, var(--card) 0 8px, #EAF6EE 8px 16px);
+    border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+  }
+  .myket-row-icon svg{ width:26px; height:26px; }
+  .myket-row-info{ flex:1; min-width:0; }
+  .myket-row-info h4{ margin:0 0 4px; font-size:0.98rem; font-weight:700; }
+  .myket-row-meta{ display:flex; gap:10px; color: var(--ink-soft); font-size:0.78rem; align-items:center; }
+  .myket-row-meta .stars{ color:#F5A623; }
+  .myket-row-action{
+    padding: 8px 20px; border-radius: 999px; background: var(--accent); color:#fff;
+    font-size: 0.82rem; font-weight:700; border:none; font-family: var(--font); flex-shrink:0;
   }
 
-  .game-tag{
-    display:inline-block; font-size: 0.72rem; color: var(--sage);
-    border: 1px solid var(--sage); border-radius: 999px; padding: 2px 10px; margin-bottom: 10px;
+  .myket-empty{
+    text-align:center; padding: 60px 20px; color: var(--ink-soft); font-size: 0.92rem;
+    display:flex; flex-direction:column; align-items:center; gap:14px;
+  }
+  .myket-empty svg{ width:52px; height:52px; opacity:0.5; }
+
+  /* ===================== ردیف‌های دسته‌بندی‌شده (چیدمان مایکت) ===================== */
+  .myket-cat{ margin-bottom: 34px; }
+  .myket-cat-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom: 14px; }
+  .myket-cat-head h3{ margin:0; font-size: 1.05rem; font-weight:700; }
+  .myket-cat-more{ font-size: 0.82rem; color: var(--accent); text-decoration:none; background:none; border:none; font-family: var(--font); cursor:pointer; }
+  .myket-cat-row{
+    display:flex; gap: 14px; overflow-x:auto; padding-bottom: 6px; scrollbar-width: thin;
+  }
+  .myket-cat-row::-webkit-scrollbar{ height: 5px; }
+  .myket-cat-row::-webkit-scrollbar-thumb{ background: var(--line); border-radius: 999px; }
+  .myket-chip{
+    flex: 0 0 auto; width: 128px; cursor:pointer; text-align:center;
+  }
+  .myket-chip-icon{
+    width:100%; aspect-ratio:1/1; border-radius: 20px;
+    background: repeating-linear-gradient(135deg, var(--card) 0 8px, #EAF6EE 8px 16px);
+    border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+    margin-bottom: 8px; transition: border-color .15s ease;
+  }
+  .myket-chip-icon.placeholder{ background: #EDEDED; border-color:#DDDDDD; }
+  .myket-chip:hover .myket-chip-icon{ border-color: var(--accent); }
+  .myket-chip-icon svg{ width:34px; height:34px; }
+  .myket-chip h5{ margin:0; font-size:0.82rem; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color: var(--ink-soft); }
+  .myket-cat-empty{
+    flex:1; display:flex; align-items:center; padding: 22px 4px; color: var(--ink-soft); font-size:0.85rem;
   }
 
   /* ABOUT */
@@ -158,6 +270,9 @@
   .about-card span{ color: var(--ink-soft); font-size: 0.85rem; }
   .about-text h3{ font-size: 1.3rem; margin: 0 0 14px; }
   .about-text p{ color: var(--ink-soft); margin: 0 0 16px; max-width: 62ch; }
+  .about-stats{ display:flex; gap: 30px; margin-top: 26px; }
+  .about-stat b{ display:block; font-size: 1.4rem; color: var(--accent); }
+  .about-stat span{ font-size: 0.8rem; color: var(--ink-soft); }
 
   /* UPLOAD FORM */
   .upload{ padding: 80px 0 90px; border-top: 1px dashed var(--line); }
@@ -171,16 +286,11 @@
   .form-field label{ font-size: 0.88rem; color: var(--ink-soft); }
   .form-field input, .form-field select, .form-field textarea{
     background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius);
-    color: var(--ink); padding: 11px 14px; font-family: inherit; font-size: 0.92rem;
+    color: var(--ink); padding: 11px 14px; font-family: var(--font); font-size: 0.92rem;
   }
   .form-field textarea{ resize: vertical; min-height: 90px; }
-  .form-field input:focus, .form-field select:focus, .form-field textarea:focus{
-    outline: none; border-color: var(--accent);
-  }
-  .upload-note{
-    margin-top: 22px; font-size: 0.82rem; color: var(--ink-soft);
-    border-top: 1px dashed var(--line); padding-top: 16px;
-  }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus{ outline: none; border-color: var(--accent); }
+  .upload-note{ margin-top: 22px; font-size: 0.82rem; color: var(--ink-soft); border-top: 1px dashed var(--line); padding-top: 16px; }
 
   /* GAME VIEW PAGE */
   .game-view{ display:none; padding: 46px 0 90px; }
@@ -189,68 +299,60 @@
 
   .back-link{
     display:inline-flex; align-items:center; gap:8px; background:none; border:none;
-    color: var(--ink-soft); font-family:inherit; font-size:0.92rem; cursor:pointer;
+    color: var(--ink-soft); font-family: var(--font); font-size:0.92rem; cursor:pointer;
     padding: 0; margin-bottom: 30px; transition: color .2s ease;
   }
   .back-link:hover{ color: var(--accent); }
 
-  .game-view-head{ display:grid; grid-template-columns: 220px 1fr; gap: 30px; align-items:center; margin-bottom: 40px; }
+  .game-view-head{ display:grid; grid-template-columns: 90px 1fr; gap: 24px; align-items:center; margin-bottom: 26px; }
   .game-view-thumb{
-    height: 220px; border-radius: var(--radius); background: var(--card);
-    border: 1.5px dashed var(--line); display:flex; align-items:center; justify-content:center;
-    flex-direction:column; gap:10px; color: var(--ink-soft); text-align:center; padding: 14px;
+    width: 90px; height: 90px; border-radius: 18px;
+    background: repeating-linear-gradient(135deg, var(--card) 0 10px, #EAF6EE 10px 20px);
+    border: 1px solid var(--line); display:flex; align-items:center; justify-content:center;
   }
-  .game-view-thumb svg{ width:36px; height:36px; opacity:0.6; }
-  .game-view-thumb span{ font-size: 0.78rem; }
-  .game-view-info h1{ font-size: 1.7rem; font-weight:900; margin: 0 0 12px; }
-  .game-view-info p{ color: var(--ink-soft); margin:0; max-width: 60ch; }
+  .game-view-thumb svg{ width:44px; height:44px; }
+  .game-view-info h1{ font-size: 1.5rem; font-weight:900; margin: 0 0 8px; }
+  .game-view-info p{ color: var(--ink-soft); margin:0; max-width: 60ch; font-size: 0.92rem; }
 
-  .game-stage{
-    width: 100%; border-radius: var(--radius);
-    background: var(--card); border: 1.5px dashed var(--line);
-    overflow: hidden;
+  .game-view-actions{ display:flex; align-items:center; gap:16px; margin: 22px 0 30px; }
+  .open-btn{
+    padding: 13px 34px; border-radius: 999px; background: var(--accent); color:#fff;
+    border:none; font-family: var(--font); font-weight:700; font-size:0.95rem; cursor:pointer;
   }
-  .stage-placeholder{
-    aspect-ratio: 16 / 9;
-    display:flex; align-items:center; justify-content:center; flex-direction:column; gap: 14px;
-    color: var(--ink-soft); text-align:center; padding: 30px;
-  }
-  .stage-placeholder svg{ width: 52px; height:52px; opacity: 0.55; }
-  .stage-placeholder strong{ color: var(--ink); font-size: 1rem; }
-  .stage-placeholder span{ font-size: 0.86rem; max-width: 40ch; }
-  #stageFrame{
-    display:none; width:100%; border:none; max-height: 78vh;
-  }
-  .game-stage.playable .stage-placeholder{ display:none; }
-  .game-stage.playable #stageFrame{ display:block; }
-  .game-stage.playable{ overflow: auto; }
+  .open-btn:hover{ background: var(--accent-soft); }
+  .game-view-rating{ font-size:0.85rem; color: var(--ink-soft); }
 
-  #pageLoading{
-    position: fixed; inset: 0; z-index: 998;
-    background: radial-gradient(circle at 50% 40%, #EAF6EE 0%, #FFFFFF 70%);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 22px;
-    opacity: 0; visibility: hidden; pointer-events:none;
-    transition: opacity .35s ease, visibility .35s ease;
+  .gv-tabs{ display:flex; gap:8px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+  .gv-tab{
+    padding: 10px 4px; background:none; border:none; font-family: var(--font);
+    font-size:0.94rem; color: var(--ink-soft); cursor:pointer; position:relative; margin-left:22px;
   }
-  #pageLoading.show{ opacity: 1; visibility: visible; pointer-events:auto; }
+  .gv-tab.active{ color: var(--ink); font-weight:700; }
+  .gv-tab.active::after{
+    content:''; position:absolute; right:0; left:0; bottom:-1px; height:2px; background: var(--accent);
+  }
+  .gv-panel{ display:none; }
+  .gv-panel.active{ display:block; }
+  .gv-desc{ color: var(--ink-soft); font-size:0.94rem; max-width: 68ch; }
+
+  .gv-review{ border-bottom: 1px dashed var(--line); padding: 16px 0; }
+  .gv-review:last-child{ border-bottom:none; }
+  .gv-review-head{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+  .gv-review-avatar{
+    width:34px; height:34px; border-radius:50%; background: var(--card); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700; color: var(--sage);
+  }
+  .gv-review-name{ font-size:0.9rem; font-weight:700; }
+  .gv-review-stars{ color:#F5A623; font-size:0.78rem; }
+  .gv-review-text{ color: var(--ink-soft); font-size:0.9rem; margin:0; }
+  .gv-review-empty{ color: var(--ink-soft); font-size:0.92rem; padding: 30px 0; text-align:center; }
 
   footer{ border-top: 1px solid var(--line); padding: 34px 0; margin-top: 20px; }
   .foot-row{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }
   .foot-row p{ margin:0; color: var(--ink-soft); font-size: 0.85rem; }
-
-  .modal-overlay{
-    position: fixed; inset:0; background: rgba(20,36,26,0.45);
-    display:none; align-items:center; justify-content:center; z-index: 50; padding: 20px;
-  }
-  .modal-overlay.open{ display:flex; }
-  .modal{
-    background: var(--bg); border-radius: var(--radius); border: 1.5px solid var(--accent);
-    max-width: 440px; width:100%; padding: 30px 28px; animation: pop .18s ease;
-  }
-  @keyframes pop{ from{ transform: scale(.96); opacity:0; } to{ transform: scale(1); opacity:1; } }
-  .modal h4{ margin: 0 0 12px; font-size: 1.1rem; }
-  .modal p{ color: var(--ink-soft); font-size: 0.92rem; margin: 0 0 22px; }
-  .modal-close{ text-align: left; }
+  .foot-links{ display:flex; gap: 18px; list-style:none; padding:0; margin:0; }
+  .foot-links a{ color: var(--ink-soft); text-decoration:none; font-size: 0.85rem; }
+  .foot-links a:hover{ color: var(--accent); }
 
   @media (max-width: 860px){
     .hero-grid{ grid-template-columns: 1fr; padding-top: 20px; }
@@ -259,693 +361,67 @@
     .about-grid{ grid-template-columns: 1fr; }
     .form-row{ grid-template-columns: 1fr; }
     .nav-links{ display:none; }
+    .game-view-head{ grid-template-columns: 70px 1fr; }
   }
   @media (max-width: 520px){
-    .tile-grid{ grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 9px; }
     .upload-box{ padding: 26px; }
+    .games-launch{ padding: 46px 18px; }
+    .myket-row-action{ padding: 7px 14px; font-size:0.76rem; }
   }
-
   @media (prefers-reduced-motion: reduce){
     html{ scroll-behavior:auto; }
-    .modal{ animation:none; }
   }
 
-  /* LOADING SCREEN */
+  /* ===================== دسته‌های بازی پس‌زمینه ===================== */
+  .floaty-decor{
+    position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  }
+  .floaty-decor svg{
+    position: absolute; opacity: .5;
+    animation: floatDrift linear infinite;
+  }
+  @keyframes floatDrift{
+    0%{ transform: translateY(0) rotate(var(--r, 0deg)); }
+    50%{ transform: translateY(-22px) rotate(calc(var(--r, 0deg) + 8deg)); }
+    100%{ transform: translateY(0) rotate(var(--r, 0deg)); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .floaty-decor svg{ animation: none; }
+  }
+  @media (max-width: 700px){
+    .floaty-decor svg{ opacity: .35; }
+  }
+
+  /* بلوب تزئینی گوشه‌ی هیرو */
+  .hero-blob{
+    position: relative; height: 100%; min-height: 320px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .hero-blob::before{
+    content:''; position:absolute; inset: 6%;
+    background: radial-gradient(circle at 50% 45%, var(--bg-2) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-blob-ring{
+    position:relative; width: 220px; height: 220px; border-radius: 50%;
+    background: #fff; border: 1px solid var(--line);
+    box-shadow: 0 0 60px rgba(47,174,99,0.18);
+    display:flex; align-items:center; justify-content:center;
+    animation: floatDrift 6s ease-in-out infinite;
+  }
+  .hero-blob-ring svg{ width: 108px; height: 82px; }
+  @media (max-width: 860px){ .hero-blob{ display:none; } }
+
+  /* ===================== لودینگ ===================== */
   #loadingScreen{
     position: fixed; inset: 0; z-index: 999;
     background: radial-gradient(circle at 50% 40%, #EAF6EE 0%, #FFFFFF 70%);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 22px;
-    transition: opacity .5s ease, visibility .5s ease;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 26px;
+    transition: opacity .45s ease, visibility .45s ease;
   }
   #loadingScreen.hide{ opacity: 0; visibility: hidden; pointer-events: none; }
   body.is-loading{ overflow: hidden; }
 
-  .loader-logo{ width: 120px; height: 120px; }
-  .loader-ring{
-    animation: ringPulse 1.8s ease-in-out infinite;
-    transform-origin: 110px 110px;
-  }
-  .loader-pad{
-    filter: drop-shadow(0 0 0 rgba(47,174,99,0));
-    animation: padGlow 1.8s ease-in-out infinite;
-  }
-  .loader-btn{ animation: btnBlink 1.8s ease-in-out infinite; }
-  .loader-btn.b1{ animation-delay: 0s; }
-  .loader-btn.b2{ animation-delay: .15s; }
-  .loader-btn.b3{ animation-delay: .3s; }
-  .loader-btn.b4{ animation-delay: .45s; }
-
-  .loader-word{
-    font-family: 'Vazirmatn', Arial, sans-serif; font-weight: 900; font-size: 1.5rem;
-    color: #16241B; letter-spacing: 0.5px;
-  }
-  .loader-word span{ color: #2FAE63; }
-
-  .loader-bar{
-    width: 160px; height: 4px; border-radius: 999px; background: rgba(20,36,26,0.12);
-    overflow: hidden;
-  }
-  .loader-bar-fill{
-    width: 0%; height: 100%; border-radius: 999px;
-    background: linear-gradient(90deg, #2FAE63, #5FE38C);
-    animation: barFill 1.9s ease-in-out infinite;
-  }
-
-  @keyframes ringPulse{
-    0%, 100%{ transform: scale(1); opacity: 1; }
-    50%{ transform: scale(1.035); opacity: 0.85; }
-  }
-  @keyframes padGlow{
-    0%, 100%{ filter: drop-shadow(0 0 2px rgba(47,174,99,0.2)); }
-    50%{ filter: drop-shadow(0 0 14px rgba(47,174,99,0.55)); }
-  }
-  @keyframes btnBlink{
-    0%, 100%{ fill: #12160F; }
-    50%{ fill: #5FE38C; }
-  }
-  @keyframes barFill{
-    0%{ width: 0%; }
-    60%{ width: 100%; }
-    100%{ width: 100%; }
-  }
-
-  @media (prefers-reduced-motion: reduce){
-    .loader-ring, .loader-pad, .loader-btn, .loader-bar-fill{ animation: none; }
-    .loader-bar-fill{ width: 100%; }
-  }
-</style>
-</head>
-<body>
-
-<div id="loadingScreen">
-  <svg viewBox="0 0 220 220" class="loader-logo">
-    <defs>
-      <radialGradient id="lg-glow" cx="50%" cy="45%" r="75%">
-        <stop offset="0%" stop-color="#EAF6EE"/>
-        <stop offset="100%" stop-color="#FFFFFF"/>
-      </radialGradient>
-      <linearGradient id="lg-green" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#5FE38C"/>
-        <stop offset="100%" stop-color="#2FAE63"/>
-      </linearGradient>
-    </defs>
-    <circle cx="110" cy="110" r="100" fill="url(#lg-glow)" stroke="#BFE6CE" stroke-width="2" class="loader-ring"/>
-    <path class="loader-pad"
-          d="M60 95 q0 -22 22 -24 h56 q22 2 22 24 l6 42 q2 20 -14 22 q-12 1 -18 -12 l-8 -16 h-32 l-8 16 q-6 13 -18 12 q-16 -2 -14 -22 Z"
-          fill="url(#lg-green)" stroke="#173B24" stroke-width="3"/>
-    <rect x="78" y="98" width="8" height="24" fill="#12160F"/>
-    <rect x="70" y="106" width="24" height="8" fill="#12160F"/>
-    <circle class="loader-btn b1" cx="146" cy="98" r="5" fill="#12160F"/>
-    <circle class="loader-btn b2" cx="160" cy="112" r="5" fill="#12160F"/>
-    <circle class="loader-btn b3" cx="146" cy="126" r="5" fill="#12160F"/>
-    <circle class="loader-btn b4" cx="132" cy="112" r="5" fill="#12160F"/>
-  </svg>
-  <div class="loader-word">Game<span>Factory</span></div>
-  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
-</div>
-<div class="grid-bg"></div>
-
-<header>
-  <div class="wrap nav">
-    <div class="logo"><span class="mark">GF</span> گیم‌فکتوری</div>
-    <ul class="nav-links">
-      <li><a href="#how">چطور کار می‌کنه</a></li>
-      <li><a href="#games">بازی‌ها</a></li>
-      <li><a href="#about">درباره ما</a></li>
-      <li><a href="#upload">افزودن بازی</a></li>
-    </ul>
-    <a class="btn" href="#upload">افزودن بازی جدید</a>
-  </div>
-</header>
-
-<section class="hero page-section">
-  <div class="wrap hero-grid">
-    <div>
-      <h1>بازی‌ای که تو ذهنته رو توصیف کن، هوش مصنوعی می‌سازتش</h1>
-      <p>از بازی‌های فکری و پازلی گرفته تا اکشن و ماجراجویی — هر بازی که اینجا می‌بینی با هوش مصنوعی طراحی و ساخته شده، توسط سازنده‌ی این سایت.</p>
-      <div class="hero-actions">
-        <a class="btn" href="#games">دیدن بازی‌ها</a>
-        <a class="btn btn-ghost" href="#about">درباره‌ی سازنده</a>
-      </div>
-    </div>
-    <div>
-      <svg viewBox="0 0 360 320" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="40" y="60" width="220" height="150" rx="4" stroke="#7E9689" stroke-width="1.5" stroke-dasharray="4 3"/>
-        <circle cx="150" cy="135" r="46" stroke="#2FAE63" stroke-width="2.5"/>
-        <path d="M132 135 L145 148 L172 118" stroke="#2FAE63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        <line x1="40" y1="230" x2="260" y2="230" stroke="#7E9689" stroke-width="1"/>
-        <circle cx="290" cy="90" r="4" fill="#1F7A45"/>
-        <circle cx="305" cy="130" r="4" fill="#1F7A45"/>
-        <circle cx="285" cy="170" r="4" fill="#1F7A45"/>
-        <line x1="260" y1="100" x2="290" y2="90" stroke="#7E9689" stroke-width="1"/>
-        <line x1="260" y1="140" x2="305" y2="130" stroke="#7E9689" stroke-width="1"/>
-        <line x1="260" y1="170" x2="285" y2="170" stroke="#7E9689" stroke-width="1"/>
-        <rect x="60" y="250" width="20" height="20" rx="2" stroke="#7E9689" stroke-width="1.5"/>
-        <rect x="90" y="250" width="20" height="20" rx="2" stroke="#7E9689" stroke-width="1.5"/>
-        <rect x="120" y="250" width="20" height="20" rx="2" stroke="#7E9689" stroke-width="1.5"/>
-      </svg>
-    </div>
-  </div>
-</section>
-
-<section class="how page-section" id="how">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>از ایده تا بازی، در سه مرحله</h2>
-      <p>هر بازی توی گیم‌فکتوری از یه فرآیند مشخص رد می‌شه تا از یه توصیف ساده به یه بازی قابل‌بازی تبدیل بشه.</p>
-    </div>
-    <div class="steps">
-      <div class="step">
-        <div class="step-num">۱</div>
-        <h3>توصیف کن</h3>
-        <p>نوع بازی، حال‌وهوا و مکانیزم موردعلاقه‌ت رو با چند جمله توضیح می‌دی.</p>
-      </div>
-      <div class="step">
-        <div class="step-num">۲</div>
-        <h3>هوش مصنوعی می‌سازه</h3>
-        <p>مدل، طراحی، مراحل و منطق بازی رو بر اساس توصیف تو تولید می‌کنه.</p>
-      </div>
-      <div class="step">
-        <div class="step-num">۳</div>
-        <h3>بازی کن</h3>
-        <p>بازی مستقیم توی مرورگر قابل بازی‌کردنه، بدون نصب چیزی.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="games page-section" id="games">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>بازی‌های ساخته‌شده</h2>
-      <p>یه نمونه از سبک‌های مختلفی که تو گیم‌فکتوری پشتیبانی می‌شن.</p>
-    </div>
-    <div class="filters">
-      <a class="filter" href="#cat-fekri">فکری</a>
-      <a class="filter" href="#cat-puzzle">پازل</a>
-      <a class="filter" href="#cat-action">اکشن</a>
-      <a class="filter" href="#cat-adventure">ماجراجویی</a>
-      <a class="filter" href="#cat-chance">شانسی</a>
-    </div>
-
-    <div class="category-block" id="cat-fekri">
-      <div class="category-head"><h3>فکری</h3><span>۴ بازی</span></div>
-      <div class="tile-grid">
-        <div class="game-tile" onclick="openGame(this)" data-title="هزارتوی نور" data-tag="فکری" data-desc="مسیر نور رو با چرخوندن آینه‌ها به هدف برسون. هر مرحله با AI طراحی شده و سختیش بالا می‌ره.">
-          <div class="tile-thumb">
-            <svg viewBox="0 0 64 64"><path d="M32 6 L52 18 V46 L32 58 L12 46 V18 Z" fill="none" stroke="#16241B" stroke-width="2"/><circle cx="32" cy="32" r="7" fill="#2FAE63"/></svg>
-          </div>
-          <div class="tile-name">هزارتوی نور</div>
-        </div>
-        <div class="game-tile" onclick="openGame(this)" data-title="معماری معکوس" data-tag="فکری" data-desc="یه ساختمون رو از بالا به پایین خراب می‌کنی بدون اینکه تعادلش به‌هم بخوره.">
-          <div class="tile-thumb">
-            <svg viewBox="0 0 64 64"><path d="M20 44 Q20 20 32 20 Q44 20 44 44" fill="none" stroke="#16241B" stroke-width="2"/><circle cx="32" cy="44" r="6" fill="#2FAE63"/></svg>
-          </div>
-          <div class="tile-name">معماری معکوس</div>
-        </div>
-        <div class="game-tile" onclick="openGame(this)" data-key="puzzle15" data-title="پازل ۱۵" data-tag="فکری" data-desc="عددهای به‌هم‌ریخته رو با جابه‌جا کردن کاشی‌ها مرتب کن. ساده به‌نظر می‌رسه، ولی هر حرکت باید حساب‌شده باشه.">
-          <div class="tile-thumb">
-            <svg viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" rx="4" fill="none" stroke="#16241B" stroke-width="2"/><line x1="32" y1="10" x2="32" y2="54" stroke="#16241B" stroke-width="1.5"/><line x1="10" y1="32" x2="54" y2="32" stroke="#16241B" stroke-width="1.5"/><rect x="32" y="32" width="22" height="22" fill="#2FAE63"/></svg>
-          </div>
-          <div class="tile-name">پازل ۱۵</div>
-        </div>
-        <div class="game-tile" onclick="openGame(this)" data-key="ttt-ai" data-title="دوز هوشمند" data-tag="فکری" data-desc="یه بازی دوز کلاسیک، اما این‌بار طرف مقابلت یه هوش مصنوعیه که هیچ اشتباهی نمی‌کنه. می‌تونی حریفش بشی؟">
-          <div class="tile-thumb">
-            <svg viewBox="0 0 64 64"><line x1="24" y1="10" x2="24" y2="54" stroke="#16241B" stroke-width="2"/><line x1="40" y1="10" x2="40" y2="54" stroke="#16241B" stroke-width="2"/><line x1="10" y1="24" x2="54" y2="24" stroke="#16241B" stroke-width="2"/><line x1="10" y1="40" x2="54" y2="40" stroke="#16241B" stroke-width="2"/><path d="M14 14 L20 20 M20 14 L14 20" stroke="#2FAE63" stroke-width="2.5" stroke-linecap="round"/><circle cx="47" cy="32" r="6" fill="none" stroke="#1F7A45" stroke-width="2.5"/></svg>
-          </div>
-          <div class="tile-name">دوز هوشمند</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="category-block" id="cat-puzzle">
-      <div class="category-head"><h3>پازل</h3><span>۱ بازی</span></div>
-      <div class="tile-grid">
-        <div class="game-tile" onclick="openGame(this)" data-title="بلوک‌های سرگردان" data-tag="پازل" data-desc="قطعات رو جابه‌جا کن تا الگوی هدف کامل بشه. هر بار که بازی می‌کنی چیدمان تازه‌ست.">
-          <div class="tile-thumb">
-            <svg viewBox="0 0 64 64"><rect x="14" y="14" width="14" height="14" fill="#1F7A45"/><rect x="36" y="14" width="14" height="14" fill="none" stroke="#16241B" stroke-width="2"/><rect x="14" y="36" width="14" height="14" fill="none" stroke="#16241B" stroke-width="2"/><rect x="36" y="36" width="14" height="14" fill="#2FAE63"/></svg>
-          </div>
-          <div class="tile-name">بلوک‌های سرگردان</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="category-block" id="cat-action">
-      <div class="category-head"><h3>اکشن</h3><span>۱ بازی</span></div>
-      <div class="tile-grid">
-        <div class="game-tile" onclick="openGame(this)" data-title="فرار از برج سقوط" data-tag="اکشن" data-desc="برج داره فرومی‌ریزه، باید سریع بین طبقه‌ها بپری و از موانع رد بشی.">
-          <div class="tile-thumb">
-            <svg viewBox="0 0 64 64"><path d="M12 52 L24 20 L32 34 L40 12 L52 52 Z" fill="none" stroke="#16241B" stroke-width="2"/></svg>
-          </div>
-          <div class="tile-name">فرار از برج سقوط</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="category-block" id="cat-adventure">
-      <div class="category-head"><h3>ماجراجویی</h3><span>۱ بازی</span></div>
-      <div class="tile-grid">
-        <div class="game-tile" onclick="openGame(this)" data-title="نقشه‌ی گمشده" data-tag="ماجراجویی" data-desc="با یه قطب‌نمای شکسته، جزیره‌ای ناشناخته رو کاوش کن و تکه‌های نقشه رو پیدا کن.">
-          <div class="tile-thumb">
-            <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="none" stroke="#16241B" stroke-width="2"/><path d="M32 32 L44 22" stroke="#2FAE63" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="32" r="3" fill="#16241B"/></svg>
-          </div>
-          <div class="tile-name">نقشه‌ی گمشده</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="category-block" id="cat-chance">
-      <div class="category-head"><h3>شانسی</h3><span>۱ بازی</span></div>
-      <div class="tile-grid">
-        <div class="game-tile" onclick="openGame(this)" data-title="تاس‌های عجیب" data-tag="شانسی" data-desc="هر تاس یه قانون خاص داره که فقط بعد از انداختنش می‌فهمی. برد یا باخت، همیشه غافلگیرکننده‌ست.">
-          <div class="tile-thumb">
-            <svg viewBox="0 0 64 64"><rect x="16" y="16" width="32" height="32" rx="6" fill="none" stroke="#16241B" stroke-width="2"/><circle cx="24" cy="24" r="2.5" fill="#1F7A45"/><circle cx="40" cy="24" r="2.5" fill="#1F7A45"/><circle cx="32" cy="32" r="2.5" fill="#1F7A45"/><circle cx="24" cy="40" r="2.5" fill="#1F7A45"/><circle cx="40" cy="40" r="2.5" fill="#1F7A45"/></svg>
-          </div>
-          <div class="tile-name">تاس‌های عجیب</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="game-view" id="gameView">
-  <div class="wrap">
-    <button class="back-link" onclick="closeGame()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      بازگشت به بازی‌ها
-    </button>
-    <div class="game-view-head">
-      <div class="game-view-thumb">
-        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="9" r="1.8" fill="currentColor"/><path d="M3 16l5-5 4 4 3-3 6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>جای تصویر بازی</span>
-      </div>
-      <div class="game-view-info">
-        <span class="game-tag" id="gameTag">فکری</span>
-        <h1 id="gameTitle">نام بازی</h1>
-        <p id="gameDesc">توضیح بازی اینجا نمایش داده می‌شه.</p>
-      </div>
-    </div>
-    <div class="game-stage" id="gameStage">
-      <div id="stagePlaceholder" class="stage-placeholder">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M8 5v14l11-7-11-7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-        <strong>بازی به‌زودی همین‌جا قابل‌بازیه</strong>
-        <span>بعد از افزودن فایل بازی، مستقیم توی همین کادر و توی مرورگر اجرا می‌شه — بدون دانلود.</span>
-      </div>
-      <iframe id="stageFrame" title="بازی"></iframe>
-    </div>
-  </div>
-</section>
-
-<section class="about page-section" id="about">
-  <div class="wrap about-grid">
-    <div class="about-card">
-      <div class="initial">ص</div>
-      <h4>سازنده‌ی گیم‌فکتوری</h4>
-      <span>طراح و سازنده‌ی بازی‌ها</span>
-    </div>
-    <div class="about-text">
-      <h3>درباره‌ی ما</h3>
-      <p>گیم‌فکتوری جایی‌ست برای بازی‌هایی که با کمک هوش مصنوعی ساخته می‌شن — از فکری و پازل گرفته تا اکشن و ماجراجویی. هر بازی این‌جا ایده، طراحی و ساختش زیر نظر سازنده‌ی سایته؛ هوش مصنوعی فقط ابزاریه برای ساختن سریع‌تر، نه جایگزین خلاقیت.</p>
-      <p>هدف این سایت اینه که یه مجموعه‌ی رو به رشد از بازی‌های کوتاه و متنوع بسازه که مستقیم توی مرورگر قابل بازی‌کردن باشن، بدون نیاز به نصب یا دانلود.</p>
-    </div>
-  </div>
-</section>
-
-<section class="upload page-section" id="upload">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>افزودن بازی جدید</h2>
-      <p>این فرم برای سازنده‌ی سایته تا اطلاعات یه بازی تازه رو ثبت کنه.</p>
-    </div>
-    <div class="upload-box">
-      <div class="form-row">
-        <div class="form-field">
-          <label>عنوان بازی</label>
-          <input type="text" placeholder="مثلاً: هزارتوی نور">
-        </div>
-        <div class="form-field">
-          <label>دسته‌بندی</label>
-          <select>
-            <option>فکری</option>
-            <option>پازل</option>
-            <option>اکشن</option>
-            <option>ماجراجویی</option>
-            <option>شانسی</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-field full">
-          <label>ایده‌ی بازی</label>
-          <textarea placeholder="ایده‌ی بازی رو توضیح بده: قصه، هدف بازیکن، و نحوه‌ی بازی‌کردنش..."></textarea>
-        </div>
-      </div>
-      <button class="btn" onclick="document.getElementById('uploadModal').classList.add('open')">افزودن بازی</button>
-      <div class="upload-note">
-        بازیکن‌ها بازی رو مستقیم توی همین سایت انجام می‌دن، نه با دانلود کردن فایل. این فرم فعلاً فقط نمایشیه؛ برای اینکه بازی‌ها واقعاً ذخیره بشن و مستقیم روی سایت قابل‌بازی بشن، سایت به یه پایگاه‌داده و فضای ذخیره‌سازی واقعی نیاز داره.
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap foot-row">
-    <p>© گیم‌فکتوری — بازی‌هایی که با هوش مصنوعی ساخته می‌شن.</p>
-    <p>نمونه‌ی اولیه — نسخه‌ی نمایشی</p>
-  </div>
-</footer>
-
-<div class="modal-overlay" id="uploadModal">
-  <div class="modal">
-    <h4>ثبت بازی (نسخه‌ی نمایشی)</h4>
-    <p>اطلاعات فرم فقط برای نمایش طراحیه و جایی ذخیره نمی‌شه. برای انتشار واقعی بازی‌ها، نیاز به یه بک‌اند و پایگاه‌داده‌ی واقعیه.</p>
-    <div class="modal-close">
-      <button class="btn btn-ghost" onclick="document.getElementById('uploadModal').classList.remove('open')">بستن</button>
-    </div>
-  </div>
-</div>
-
-<template id="tpl-puzzle15">
-<style>
-  body{margin:0;font-family:'Vazirmatn',Tahoma,sans-serif;background:#F3FAF5;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px;box-sizing:border-box;}
-  .wrap-game{text-align:center;max-width:360px;width:100%;}
-  h2{color:#16241B;font-size:1.05rem;margin:0 0 14px;}
-  .grid-puzzle{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#16241B;padding:8px;border-radius:14px;}
-  .tile{aspect-ratio:1/1;background:#fff;color:#16241B;font-size:1.5rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;box-shadow:0 3px 0 #BFE6CE;user-select:none;}
-  .tile.empty{background:#16241B;box-shadow:none;cursor:default;}
-  .tile:not(.empty):hover{background:#EAF6EE;}
-  .btn-action{background:#2FAE63;color:#fff;border:none;padding:10px 26px;border-radius:999px;font-size:0.95rem;font-weight:700;cursor:pointer;margin:14px 0 6px;box-shadow:0 4px 0 #1F7A45;}
-  .btn-action:active{transform:translateY(2px);box-shadow:0 2px 0 #1F7A45;}
-  .msg{font-size:0.95rem;font-weight:700;color:#2FAE63;min-height:24px;margin-top:4px;}
-</style>
-<div class="wrap-game" dir="rtl">
-  <h2>عددها رو مرتب کن!</h2>
-  <div id="puzzle-grid" class="grid-puzzle"></div>
-  <button class="btn-action" id="shuffle-btn">🔀 به‌هم ریختن</button>
-  <div id="puzzle-msg" class="msg"></div>
-</div>
-<script>
-(function(){
-  const size = 4;
-  let puzzleTiles = [];
-  const puzzleGrid = document.getElementById('puzzle-grid');
-  const puzzleMsg = document.getElementById('puzzle-msg');
-
-  function initPuzzle(){
-    puzzleTiles = [];
-    for (let i = 1; i < size * size; i++) puzzleTiles.push(i);
-    puzzleTiles.push(0);
-  }
-  initPuzzle();
-
-  function renderPuzzle(){
-    puzzleGrid.innerHTML = '';
-    puzzleTiles.forEach((val, idx) => {
-      const div = document.createElement('div');
-      div.className = 'tile';
-      if (val === 0) { div.classList.add('empty'); div.textContent = ''; }
-      else { div.textContent = val; }
-      div.addEventListener('click', () => onTileClick(idx));
-      puzzleGrid.appendChild(div);
-    });
-    const isWin = puzzleTiles.every((v, i) => v === (i + 1) % (size * size));
-    puzzleMsg.textContent = isWin ? '🎉 آفرین! مرتب شد!' : '';
-  }
-
-  function findEmpty(){ return puzzleTiles.indexOf(0); }
-
-  function moveTile(index){
-    const empty = findEmpty();
-    const row = Math.floor(index / size), col = index % size;
-    const eRow = Math.floor(empty / size), eCol = empty % size;
-    const diff = Math.abs(row - eRow) + Math.abs(col - eCol);
-    if (diff === 1){
-      puzzleTiles[empty] = puzzleTiles[index];
-      puzzleTiles[index] = 0;
-      renderPuzzle();
-    }
-  }
-
-  function onTileClick(index){
-    if (puzzleTiles[index] === 0) return;
-    moveTile(index);
-  }
-
-  function shufflePuzzle(times){
-    const directions = [[-1,0],[1,0],[0,-1],[0,1]];
-    let empty = findEmpty();
-    for (let i = 0; i < times; i++){
-      const row = Math.floor(empty / size), col = empty % size;
-      const moves = [];
-      directions.forEach(([dr,dc]) => {
-        const nr = row+dr, nc = col+dc;
-        if (nr>=0 && nr<size && nc>=0 && nc<size) moves.push(nr*size+nc);
-      });
-      const r = moves[Math.floor(Math.random()*moves.length)];
-      puzzleTiles[empty] = puzzleTiles[r];
-      puzzleTiles[r] = 0;
-      empty = r;
-    }
-    renderPuzzle();
-    puzzleMsg.textContent = '♻️ پازل به‌هم ریخت! شروع کن';
-  }
-
-  document.getElementById('shuffle-btn').addEventListener('click', () => {
-    initPuzzle();
-    shufflePuzzle(700);
-  });
-
-  renderPuzzle();
-})();
-</script>
-</template>
-
-<template id="tpl-ttt-ai">
-<style>
-  body{margin:0;font-family:'Vazirmatn',Tahoma,sans-serif;background:#F3FAF5;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px;box-sizing:border-box;}
-  .wrap-game{text-align:center;max-width:320px;width:100%;}
-  h2{color:#16241B;font-size:1rem;margin:0 0 10px;}
-  .grid-ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px auto;}
-  .cell{aspect-ratio:1/1;background:#fff;border-radius:14px;font-size:2.2rem;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 5px 0 #BFE6CE;color:#16241B;}
-  .cell.X{color:#2FAE63;}
-  .cell.O{color:#1F7A45;}
-  .cell:active{transform:scale(0.94);}
-  .status{font-size:1rem;font-weight:700;color:#16241B;min-height:28px;margin:10px 0 4px;}
-  .btn-reset{background:#1F7A45;color:#fff;border:none;padding:10px 26px;border-radius:999px;font-size:0.95rem;font-weight:700;cursor:pointer;margin-top:4px;box-shadow:0 4px 0 #16241B;}
-  .btn-reset:active{transform:translateY(2px);box-shadow:0 2px 0 #16241B;}
-</style>
-<div class="wrap-game" dir="rtl">
-  <h2>تو (❌) در برابر کامپیوتر (⭕)</h2>
-  <div id="ttt-grid" class="grid-ttt"></div>
-  <div id="ttt-status" class="status">نوبت شماست</div>
-  <button class="btn-reset" id="reset-ttt">🔄 بازی جدید</button>
-</div>
-<script>
-(function(){
-  const tttGrid = document.getElementById('ttt-grid');
-  const tttStatus = document.getElementById('ttt-status');
-  let tttBoard = Array(9).fill(null);
-  let tttGameOver = false;
-  const HUMAN = 'X', AI = 'O';
-
-  function renderTTT(){
-    tttGrid.innerHTML = '';
-    tttBoard.forEach((val, idx) => {
-      const cell = document.createElement('div');
-      cell.className = 'cell';
-      if (val === 'X') cell.classList.add('X');
-      if (val === 'O') cell.classList.add('O');
-      cell.textContent = val || '';
-      cell.addEventListener('click', () => onTTTClick(idx));
-      tttGrid.appendChild(cell);
-    });
-    updateTTTStatus();
-  }
-
-  function checkWinner(board){
-    const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-    for (let line of lines){
-      const [a,b,c] = line;
-      if (board[a] && board[a]===board[b] && board[a]===board[c]) return board[a];
-    }
-    return null;
-  }
-
-  function isBoardFull(board){ return board.every(c=>c!==null); }
-
-  function updateTTTStatus(){
-    if (tttGameOver) return;
-    const winner = checkWinner(tttBoard);
-    if (winner){
-      tttStatus.textContent = winner===HUMAN ? '🎉 شما برنده شدید!' : '💻 کامپیوتر برنده شد!';
-      tttGameOver = true;
-      return;
-    } else if (isBoardFull(tttBoard)){
-      tttStatus.textContent = '🤝 مساوی!';
-      tttGameOver = true;
-      return;
-    }
-    const xCount = tttBoard.filter(v=>v===HUMAN).length;
-    const oCount = tttBoard.filter(v=>v===AI).length;
-    tttStatus.textContent = xCount===oCount ? 'نوبت شماست (❌)' : 'کامپیوتر در حال فکر کردنه... (⭕)';
-  }
-
-  function minimax(board, depth, isMax){
-    const winner = checkWinner(board);
-    if (winner===AI) return 10-depth;
-    if (winner===HUMAN) return depth-10;
-    if (isBoardFull(board)) return 0;
-    if (isMax){
-      let best=-Infinity;
-      for (let i=0;i<9;i++) if(board[i]===null){ board[i]=AI; best=Math.max(best,minimax(board,depth+1,false)); board[i]=null; }
-      return best;
-    } else {
-      let best=Infinity;
-      for (let i=0;i<9;i++) if(board[i]===null){ board[i]=HUMAN; best=Math.min(best,minimax(board,depth+1,true)); board[i]=null; }
-      return best;
-    }
-  }
-
-  function aiMove(){
-    if (tttGameOver) return;
-    if (checkWinner(tttBoard) || isBoardFull(tttBoard)) return;
-    let bestScore=-Infinity, bestMove=-1;
-    for (let i=0;i<9;i++) if(tttBoard[i]===null){
-      tttBoard[i]=AI;
-      const score=minimax(tttBoard,0,false);
-      tttBoard[i]=null;
-      if (score>bestScore){ bestScore=score; bestMove=i; }
-    }
-    if (bestMove!==-1){
-      tttBoard[bestMove]=AI;
-      renderTTT();
-      if (checkWinner(tttBoard) || isBoardFull(tttBoard)) { tttGameOver=true; updateTTTStatus(); }
-      else tttStatus.textContent = 'نوبت شماست (❌)';
-    }
-  }
-
-  function onTTTClick(index){
-    if (tttGameOver || tttBoard[index]!==null) return;
-    const xCount = tttBoard.filter(v=>v===HUMAN).length;
-    const oCount = tttBoard.filter(v=>v===AI).length;
-    if (xCount!==oCount) return;
-    tttBoard[index]=HUMAN;
-    renderTTT();
-    if (checkWinner(tttBoard) || isBoardFull(tttBoard)) { tttGameOver=true; updateTTTStatus(); return; }
-    tttStatus.textContent = 'کامپیوتر در حال فکر کردنه... (⭕)';
-    setTimeout(aiMove, 150);
-  }
-
-  function resetTTT(){
-    tttBoard = Array(9).fill(null);
-    tttGameOver = false;
-    renderTTT();
-    tttStatus.textContent = 'نوبت شماست';
-  }
-
-  document.getElementById('reset-ttt').addEventListener('click', resetTTT);
-  resetTTT();
-})();
-</script>
-</template>
-
-<div id="pageLoading">
-  <svg viewBox="0 0 220 220" class="loader-logo">
-    <defs>
-      <radialGradient id="lg-glow2" cx="50%" cy="45%" r="75%">
-        <stop offset="0%" stop-color="#EAF6EE"/>
-        <stop offset="100%" stop-color="#FFFFFF"/>
-      </radialGradient>
-      <linearGradient id="lg-green2" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#5FE38C"/>
-        <stop offset="100%" stop-color="#2FAE63"/>
-      </linearGradient>
-    </defs>
-    <circle cx="110" cy="110" r="100" fill="url(#lg-glow2)" stroke="#BFE6CE" stroke-width="2" class="loader-ring"/>
-    <path class="loader-pad"
-          d="M60 95 q0 -22 22 -24 h56 q22 2 22 24 l6 42 q2 20 -14 22 q-12 1 -18 -12 l-8 -16 h-32 l-8 16 q-6 13 -18 12 q-16 -2 -14 -22 Z"
-          fill="url(#lg-green2)" stroke="#173B24" stroke-width="3"/>
-    <rect x="78" y="98" width="8" height="24" fill="#12160F"/>
-    <rect x="70" y="106" width="24" height="8" fill="#12160F"/>
-    <circle class="loader-btn b1" cx="146" cy="98" r="5" fill="#12160F"/>
-    <circle class="loader-btn b2" cx="160" cy="112" r="5" fill="#12160F"/>
-    <circle class="loader-btn b3" cx="146" cy="126" r="5" fill="#12160F"/>
-    <circle class="loader-btn b4" cx="132" cy="112" r="5" fill="#12160F"/>
-  </svg>
-  <div class="loader-word">Game<span>Factory</span></div>
-  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
-</div>
-
-</body>
-<script>
-  document.body.classList.add('is-loading');
-  window.addEventListener('load', function(){
-    var minTime = new Promise(function(resolve){ setTimeout(resolve, 1400); });
-    Promise.resolve(minTime).then(function(){
-      var screen = document.getElementById('loadingScreen');
-      screen.classList.add('hide');
-      document.body.classList.remove('is-loading');
-      setTimeout(function(){ screen.remove(); }, 600);
-    });
-  });
-
-  var gameTemplates = {
-    'puzzle15': 'tpl-puzzle15',
-    'ttt-ai': 'tpl-ttt-ai'
-  };
-
-  function openGame(cardEl){
-    var title = cardEl.getAttribute('data-title');
-    var tag = cardEl.getAttribute('data-tag');
-    var desc = cardEl.getAttribute('data-desc');
-    var key = cardEl.getAttribute('data-key');
-
-    var loader = document.getElementById('pageLoading');
-    loader.classList.add('show');
-    window.scrollTo(0, 0);
-
-    setTimeout(function(){
-      document.getElementById('gameTitle').textContent = title;
-      document.getElementById('gameTag').textContent = tag;
-      document.getElementById('gameDesc').textContent = desc;
-
-      var stage = document.getElementById('gameStage');
-      var frame = document.getElementById('stageFrame');
-      var tplId = gameTemplates[key];
-
-      if (tplId){
-        var tpl = document.getElementById(tplId);
-        frame.style.height = '320px';
-        frame.onload = function(){
-          try{
-            var doc = frame.contentDocument || frame.contentWindow.document;
-            var h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
-            var maxH = Math.round(window.innerHeight * 0.78);
-            frame.style.height = Math.min(h + 4, maxH) + 'px';
-          } catch(e){}
-        };
-        frame.srcdoc = '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"></head><body>' + tpl.innerHTML + '</body></html>';
-        stage.classList.add('playable');
-      } else {
-        frame.onload = null;
-        frame.srcdoc = '';
-        stage.classList.remove('playable');
-      }
-
-      document.body.classList.add('viewing-game');
-      loader.classList.remove('show');
-      window.scrollTo(0, 0);
-    }, 1200);
-  }
-
-  function closeGame(){
-    document.body.classList.remove('viewing-game');
-    document.getElementById('gameStage').classList.remove('playable');
-    var frame = document.getElementById('stageFrame');
-    frame.onload = null;
-    frame.srcdoc = '';
-    frame.style.height = '';
-    window.scrollTo(0, 0);
-  }
-</script>
-</html>
+  .loader-badge{
+    width: 150px; height: 150px; border-radius: 50%;
+  
