@@ -14,9 +14,40 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
+
+  <div class="site-loader" id="siteLoader" role="status" aria-label="در حال بارگذاری لایت‌کرفت">
+    <span class="site-loader-mark"><img src="assets/logo.svg" width="72" height="72" alt=""></span>
+    <strong class="site-loader-name">لایت‌کرفت</strong>
+    <small class="site-loader-sub">مرجع ادان ماینکرفت بدراک</small>
+    <span class="site-loader-bar"><span></span></span>
+  </div>
+  <script>
+    (function () {
+      var loader = document.getElementById('siteLoader');
+      var root = document.documentElement;
+      var done = false;
+      root.classList.add('is-loading');
+      function hideLoader() {
+        if (done) return;
+        done = true;
+        loader.classList.add('hide');
+        root.classList.remove('is-loading');
+        setTimeout(function () { if (loader.parentNode) loader.parentNode.removeChild(loader); }, 450);
+      }
+      var minShow = 1100;
+      var start = Date.now();
+      function scheduleHide() {
+        var wait = Math.max(0, minShow - (Date.now() - start));
+        setTimeout(hideLoader, wait + 150);
+      }
+      if (document.readyState === 'complete') scheduleHide();
+      else window.addEventListener('load', scheduleHide);
+      setTimeout(hideLoader, 3500);
+    })();
+  </script>
 
   <header class="site-header">
     <div class="topbar">
