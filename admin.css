@@ -108,3 +108,20 @@ html[data-theme="dark"] .admin-note code { background: rgba(255,255,255,.1); }
 @media (max-width: 480px) {
   .admin-stats { grid-template-columns: 1fr; }
 }
+
+.auth-tabs { display: flex; gap: 8px; margin: 12px 0 16px; }
+.auth-tab {
+  flex: 1;
+  font-family: inherit;
+  font-size: .9rem;
+  font-weight: 700;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+  cursor: pointer;
+}
+.auth-tab.active { background: var(--blue-700); border-color: var(--blue-700); color: #fff; }
+.admin-login .page-form { max-width: none; }
+.admin-login h3 { margin: 14px 0 0; font-size: .98rem; color: var(--blue-700); }

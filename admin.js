@@ -3,12 +3,20 @@
 
   const KEYS = {
     pass: "litecraft-admin-pass",
+    email: "litecraft-admin-email",
     addons: "litecraft-admin-addons",
     deleted: "litecraft-admin-deleted",
     comments: "litecraft-comments",
-    auth: "litecraft-admin-auth"
+    saved: "litecraft-saved",
+    history: "litecraft-history",
+    users: "litecraft-users",
+    gh: "litecraft-admin-gh",
+    auth: "litecraft-admin-auth",
+    userAuth: "litecraft-user-auth"
   };
+  const DEFAULT_EMAIL = "admin@litecraft.ir";
   const DEFAULT_PASS = "admin1234";
+  const DEFAULT_GH = { owner: "sanazbazrafkan14-cmd", repo: "index.html", branch: "main", token: "" };
   const CATS = window.LITECRAFT_CATEGORIES || {};
   const BASE = window.LITECRAFT_RAW_ADDONS || [];
   const $ = (s) => document.querySelector(s);
@@ -29,20 +37,56 @@
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
   }
 
-  /* ---------- Data ---------- */
+  /* ---------- Auth data ---------- */
+  function getAdminEmail() {
+    try { return localStorage.getItem(KEYS.email) || DEFAULT_EMAIL; } catch { return DEFAULT_EMAIL; }
+  }
   function getPass() {
     try { return localStorage.getItem(KEYS.pass) || DEFAULT_PASS; } catch { return DEFAULT_PASS; }
   }
+  function getGh() {
+    return { ...DEFAULT_GH, ...load(KEYS.gh, {}) };
+  }
+  function isAuthed() {
+    try { return sessionStorage.getItem(KEYS.auth) === "1"; } catch { return false; }
+  }
+  function getUserAuth() {
+    try { return sessionStorage.getItem(KEYS.userAuth) || ""; } catch { return ""; }
+  }
+
+  /* ---------- Published data ---------- */
+  const state = { published: null };
+
+  async function loadPublished() {
+    const gh = getGh();
+    try {
+      const url = `https://raw.githubusercontent.com/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/${encodeURIComponent(gh.branch)}/addons.json?t=${Date.now()}`;
+      const res = await fetch(url, { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.addons)) { state.published = data.addons; return; }
+      }
+    } catch { /* fall back to local file */ }
+    try {
+      const res = await fetch(`addons.json?t=${Date.now()}`, { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.addons)) state.published = data.addons;
+      }
+    } catch { /* keep null */ }
+  }
+
   function getDeleted() { return load(KEYS.deleted, []); }
   function getOverrides() { return load(KEYS.addons, []); }
 
   function getAllAddons() {
     const deleted = getDeleted();
+    const baseList = Array.isArray(state.published) ? state.published : BASE;
     const map = new Map();
-    BASE.forEach((a) => { if (!deleted.includes(a.id)) map.set(a.id, { ...a }); });
+    baseList.forEach((a) => { if (!deleted.includes(a.id)) map.set(a.id, { ...a }); });
     getOverrides().forEach((o) => {
       if (deleted.includes(o.id)) return;
       map.set(o.id, { ...(map.get(o.id) || {}), ...o });
@@ -57,14 +101,84 @@
     save(KEYS.addons, list);
   }
 
-  function deleteAddon(id) {
+  function deleteAddonLocal(id) {
     const overrides = getOverrides().filter((o) => o.id !== id);
     save(KEYS.addons, overrides);
-    if (BASE.some((b) => b.id === id)) {
+    const baseList = Array.isArray(state.published) ? state.published : BASE;
+    if (baseList.some((b) => b.id === id)) {
       const del = getDeleted();
       if (!del.includes(id)) del.push(id);
       save(KEYS.deleted, del);
     }
+  }
+
+  function toBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  async function publishToGitHub(addons) {
+    const gh = getGh();
+    if (!gh.token) return { ok: false, message: "توکن گیت‌هاب در تنظیمات ثبت نشده است." };
+    const apiBase = `https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/contents/addons.json`;
+    const headers = {
+      "Authorization": `Bearer ${gh.token}`,
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "Content-Type": "application/json"
+    };
+    try {
+      let sha;
+      const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(gh.branch)}&t=${Date.now()}`, { headers, cache: "no-store" });
+      if (getRes.ok) {
+        const info = await getRes.json();
+        sha = info.sha;
+      } else if (getRes.status !== 404) {
+        const err = await getRes.json().catch(() => ({}));
+        return { ok: false, message: err.message || `خطای گیت‌هاب (${getRes.status})` };
+      }
+      const body = {
+        message: "Update addons.json from LiteCraft admin panel",
+        content: toBase64Utf8(JSON.stringify({ addons }, null, 2) + "\n"),
+        branch: gh.branch
+      };
+      if (sha) body.sha = sha;
+      const putRes = await fetch(apiBase, { method: "PUT", headers, body: JSON.stringify(body) });
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        return { ok: false, message: err.message || `خطای گیت‌هاب (${putRes.status})` };
+      }
+      state.published = addons;
+      save(KEYS.addons, []);
+      save(KEYS.deleted, []);
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, message: "اتصال به گیت‌هاب برقرار نشد." };
+    }
+  }
+
+  async function saveChanges() {
+    const list = getAllAddons();
+    const res = await publishToGitHub(list);
+    if (res.ok) {
+      toast("ذخیره شد و برای همه بازدیدکننده‌ها منتشر شد.");
+    } else {
+      toast(`فقط در این مرورگر ذخیره شد. ${res.message}`);
+    }
+    renderStats();
+    renderAddonTable();
+    updateGhStatus();
+  }
+
+  function updateGhStatus() {
+    const gh = getGh();
+    const el = $("#ghStatus");
+    if (!el) return;
+    el.textContent = gh.token
+      ? `متصل به ${gh.owner}/${gh.repo} (${gh.branch}). توکن ثبت شده است.`
+      : "هنوز توکن ثبت نشده. تغییرات فقط در همین مرورگر ذخیره می‌شود.";
   }
 
   /* ---------- Theme ---------- */
@@ -81,29 +195,44 @@
     try { localStorage.setItem("litecraft-theme", dark ? "light" : "dark"); } catch { /* ignore */ }
   });
 
-  /* ---------- Auth ---------- */
-  function isAuthed() {
-    try { return sessionStorage.getItem(KEYS.auth) === "1"; } catch { return false; }
-  }
-  function showApp(authed) {
-    $("#loginBox").hidden = authed;
+  /* ---------- Views ---------- */
+  function showView() {
+    const authed = isAuthed();
+    const userEmail = getUserAuth();
+    $("#loginBox").hidden = authed || !!userEmail;
     $("#adminApp").hidden = !authed;
+    $("#userApp").hidden = authed || !userEmail;
     $("#logoutBtn").hidden = !authed;
     if (authed) {
+      updateGhStatus();
       renderStats();
       renderAddonTable();
       renderComments();
+      fillSettings();
+    } else if (userEmail) {
+      renderUserPanel(userEmail);
     }
   }
 
+  function resetAuthTabs(which) {
+    document.querySelectorAll(".auth-tab").forEach((b) => b.classList.toggle("active", b.dataset.auth === which));
+    $("#adminLoginPane").hidden = which !== "admin";
+    $("#userLoginPane").hidden = which !== "user";
+  }
+  document.querySelectorAll(".auth-tab").forEach((btn) => {
+    btn.addEventListener("click", () => resetAuthTabs(btn.dataset.auth));
+  });
+
+  /* ---------- Admin login ---------- */
   $("#loginForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const val = $("#loginPass").value;
-    if (val === getPass()) {
-      try { sessionStorage.setItem(KEYS.auth, "1"); } catch { /* ignore */ }
+    const email = $("#loginEmail").value.trim().toLowerCase();
+    const code = $("#loginPass").value;
+    if (email === getAdminEmail().toLowerCase() && code === getPass()) {
+      try { sessionStorage.setItem(KEYS.auth, "1"); sessionStorage.removeItem(KEYS.userAuth); } catch { /* ignore */ }
       $("#loginError").hidden = true;
       $("#loginPass").value = "";
-      showApp(true);
+      showView();
     } else {
       $("#loginError").hidden = false;
     }
@@ -111,8 +240,70 @@
 
   $("#logoutBtn").addEventListener("click", () => {
     try { sessionStorage.removeItem(KEYS.auth); } catch { /* ignore */ }
-    showApp(false);
+    showView();
   });
+
+  /* ---------- Personal account ---------- */
+  function getUsers() { return load(KEYS.users, []); }
+
+  $("#userRegisterForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = $("#regEmail").value.trim().toLowerCase();
+    const code = $("#regCode").value;
+    const errEl = $("#regError");
+    const users = getUsers();
+    if (users.some((u) => u.email === email)) {
+      errEl.textContent = "این ایمیل قبلاً در این مرورگر ثبت شده است. از بخش ورود استفاده کن.";
+      errEl.hidden = false;
+      return;
+    }
+    users.push({ email, code });
+    save(KEYS.users, users);
+    errEl.hidden = true;
+    try { sessionStorage.setItem(KEYS.userAuth, email); sessionStorage.removeItem(KEYS.auth); } catch { /* ignore */ }
+    $("#userRegisterForm").reset();
+    showView();
+  });
+
+  $("#userLoginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = $("#userEmail").value.trim().toLowerCase();
+    const code = $("#userCode").value;
+    const errEl = $("#userError");
+    const user = getUsers().find((u) => u.email === email && u.code === code);
+    if (!user) {
+      errEl.textContent = "ایمیل یا کد شخصی درست نیست.";
+      errEl.hidden = false;
+      return;
+    }
+    errEl.hidden = true;
+    try { sessionStorage.setItem(KEYS.userAuth, email); sessionStorage.removeItem(KEYS.auth); } catch { /* ignore */ }
+    $("#userLoginForm").reset();
+    showView();
+  });
+
+  $("#userLogoutBtn").addEventListener("click", () => {
+    try { sessionStorage.removeItem(KEYS.userAuth); } catch { /* ignore */ }
+    showView();
+  });
+
+  function renderUserPanel(email) {
+    $("#userWelcome").innerHTML = `خوش آمدی <strong dir="ltr">${esc(email)}</strong>. اینجا ادان‌هایی که در این مرورگر ذخیره کرده‌ای را می‌بینی.`;
+    const savedIds = load(KEYS.saved, []);
+    const addons = getAllAddons().filter((a) => savedIds.includes(a.id));
+    if (!addons.length) {
+      $("#userSavedList").innerHTML = '<div class="admin-empty">هنوز ادانی ذخیره نکرده‌ای. در صفحه اصلی روی نشانک کارت‌ها بزن.</div>';
+      return;
+    }
+    $("#userSavedList").innerHTML = addons.map((a) => `
+      <div class="admin-comment">
+        <div>
+          <strong>${esc(a.title)}</strong>
+          <small>${esc(CATS[a.category] || a.category || "")}</small>
+        </div>
+        <a class="mini-btn" href="index.html">دیدن در سایت</a>
+      </div>`).join("");
+  }
 
   /* ---------- Tabs ---------- */
   document.querySelectorAll(".admin-tab").forEach((btn) => {
@@ -141,12 +332,13 @@
     const list = getAllAddons();
     const overrides = getOverrides();
     const deleted = getDeleted();
+    const baseList = Array.isArray(state.published) ? state.published : BASE;
     $("#addonRows").innerHTML = list.map((a) => {
       const isLocal = overrides.some((o) => o.id === a.id);
-      const isBase = BASE.some((b) => b.id === a.id);
+      const isBase = baseList.some((b) => b.id === a.id);
       let badge = "";
       if (isLocal && !isBase) badge = '<span class="admin-badge">جدید محلی</span>';
-      else if (isLocal) badge = '<span class="admin-badge">ویرایش‌شده</span>';
+      else if (isLocal) badge = '<span class="admin-badge">ویرایش محلی</span>';
       return `
         <tr>
           <td>${a.id.toLocaleString("fa-IR")}</td>
@@ -163,7 +355,7 @@
 
     if (deleted.length) {
       $("#addonRows").insertAdjacentHTML("beforeend", deleted.map((id) => {
-        const b = BASE.find((x) => x.id === id);
+        const b = baseList.find((x) => x.id === id) || BASE.find((x) => x.id === id);
         return `
           <tr>
             <td>${id.toLocaleString("fa-IR")}</td>
@@ -210,7 +402,7 @@
   $("#addAddonBtn").addEventListener("click", () => openForm(null));
   $("#cancelAddonBtn").addEventListener("click", closeForm);
 
-  $("#addonForm").addEventListener("submit", (e) => {
+  $("#addonForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const idVal = $("#addonId").value;
     const isEdit = !!idVal;
@@ -241,12 +433,10 @@
     };
     upsertOverride(item);
     closeForm();
-    renderStats();
-    renderAddonTable();
-    toast(isEdit ? "ادان ویرایش شد." : "ادان جدید اضافه شد.");
+    await saveChanges();
   });
 
-  $("#addonRows").addEventListener("click", (e) => {
+  $("#addonRows").addEventListener("click", async (e) => {
     const editBtn = e.target.closest("[data-edit]");
     if (editBtn) {
       const item = getAllAddons().find((a) => a.id === Number(editBtn.dataset.edit));
@@ -258,19 +448,15 @@
       const id = Number(delBtn.dataset.del);
       const item = getAllAddons().find((a) => a.id === id);
       if (!confirm(`ادان «${item ? item.title : id}» حذف شود؟`)) return;
-      deleteAddon(id);
-      renderStats();
-      renderAddonTable();
-      toast("ادان حذف شد.");
+      deleteAddonLocal(id);
+      await saveChanges();
       return;
     }
     const restoreBtn = e.target.closest("[data-restore]");
     if (restoreBtn) {
       const id = Number(restoreBtn.dataset.restore);
       save(KEYS.deleted, getDeleted().filter((x) => x !== id));
-      renderStats();
-      renderAddonTable();
-      toast("ادان بازگردانی شد.");
+      await saveChanges();
     }
   });
 
@@ -324,50 +510,62 @@
   });
 
   /* ---------- Settings ---------- */
+  function fillSettings() {
+    const gh = getGh();
+    $("#ghOwner").value = gh.owner || "";
+    $("#ghRepo").value = gh.repo || "";
+    $("#ghBranch").value = gh.branch || "main";
+    $("#ghToken").value = gh.token || "";
+    $("#adminEmail").value = getAdminEmail();
+    updateGhStatus();
+  }
+
+  $("#ghForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const gh = {
+      owner: $("#ghOwner").value.trim(),
+      repo: $("#ghRepo").value.trim(),
+      branch: $("#ghBranch").value.trim() || "main",
+      token: $("#ghToken").value.trim()
+    };
+    save(KEYS.gh, gh);
+    await loadPublished();
+    state.published = state.published || null;
+    renderStats();
+    renderAddonTable();
+    updateGhStatus();
+    toast(gh.token ? "اتصال به گیت‌هاب ذخیره شد." : "گیت‌هاب بدون توکن است؛ فقط محلی ذخیره می‌شود.");
+  });
+
   $("#passForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const val = $("#newPass").value;
-    if (val.length < 6) return;
-    try { localStorage.setItem(KEYS.pass, val); } catch { /* ignore */ }
-    $("#newPass").value = "";
-    toast("رمز پنل عوض شد.");
+    const email = $("#adminEmail").value.trim().toLowerCase();
+    const newPass = $("#newPass").value;
+    if (!email) return;
+    try { localStorage.setItem(KEYS.email, email); } catch { /* ignore */ }
+    if (newPass) {
+      if (newPass.length < 6) return;
+      try { localStorage.setItem(KEYS.pass, newPass); } catch { /* ignore */ }
+      $("#newPass").value = "";
+    }
+    toast("ایمیل و کد شخصی مدیر ذخیره شد.");
   });
 
   $("#exportBtn").addEventListener("click", () => {
-    const data = JSON.stringify({ addons: getOverrides(), deleted: getDeleted() }, null, 2);
+    const data = JSON.stringify({ addons: getAllAddons() }, null, 2);
     const box = $("#exportBox");
     box.hidden = false;
     box.value = data;
-    let downloaded = false;
     try {
       const blob = new Blob([data], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "litecraft-admin-data.json";
+      a.download = "addons.json";
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-      downloaded = true;
-    } catch { downloaded = false; }
-
-    if (!downloaded) {
-      // Fallback: show data as an image the mobile user can long-press to save
-      const lines = data.split("\n");
-      const canvas = $("#exportCanvas");
-      const ctx = canvas.getContext("2d");
-      const lineH = 13;
-      canvas.height = Math.max(200, lines.length * lineH + 28);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#10233f";
-      ctx.font = "11px monospace";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "top";
-      lines.forEach((line, i) => ctx.fillText(line.slice(0, 96), 10, 10 + i * lineH));
-      canvas.hidden = false;
-      $("#exportHint").hidden = false;
-    }
+    } catch { /* user can copy the text */ }
     toast("خروجی آماده شد.");
   });
 
@@ -375,15 +573,14 @@
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       try {
         const parsed = JSON.parse(String(reader.result));
         if (!parsed || !Array.isArray(parsed.addons)) throw new Error("bad");
-        save(KEYS.addons, parsed.addons);
-        save(KEYS.deleted, Array.isArray(parsed.deleted) ? parsed.deleted : []);
-        renderStats();
-        renderAddonTable();
-        toast("داده‌ها وارد شد.");
+        state.published = parsed.addons;
+        save(KEYS.addons, []);
+        save(KEYS.deleted, []);
+        await saveChanges();
       } catch {
         toast("فایل JSON درست نیست.");
       }
@@ -393,15 +590,25 @@
   });
 
   $("#resetBtn").addEventListener("click", () => {
-    if (!confirm("همه تغییرات محلی این مرورگر پاک شوند؟")) return;
-    [KEYS.pass, KEYS.addons, KEYS.deleted, KEYS.comments].forEach((k) => {
+    if (!confirm("تغییرات محلی این مرورگر پاک شوند؟")) return;
+    [KEYS.pass, KEYS.email, KEYS.addons, KEYS.deleted, KEYS.comments, KEYS.users].forEach((k) => {
       try { localStorage.removeItem(k); } catch { /* ignore */ }
     });
-    renderStats();
-    renderAddonTable();
-    renderComments();
-    toast("تغییرات محلی پاک شدند.");
+    try { sessionStorage.removeItem(KEYS.userAuth); } catch { /* ignore */ }
+    loadPublished().then(() => {
+      renderStats();
+      renderAddonTable();
+      renderComments();
+      fillSettings();
+      toast("تغییرات محلی پاک شدند.");
+    });
   });
 
-  showApp(isAuthed());
+  /* ---------- Start ---------- */
+  showView();
+  resetAuthTabs("admin");
+  loadPublished().then(() => {
+    if (isAuthed()) { renderStats(); renderAddonTable(); renderComments(); }
+    if (getUserAuth()) renderUserPanel(getUserAuth());
+  });
 })();

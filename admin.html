@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg?v=2">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="styles.css?v=7">
-  <link rel="stylesheet" href="admin.css?v=2">
+  <link rel="stylesheet" href="admin.css?v=3">
 </head>
 <body class="admin-body">
   <header class="site-header">
@@ -38,16 +38,66 @@
     </div>
 
     <section id="loginBox" class="admin-card admin-login">
-      <h1>ورود مدیر</h1>
-      <p>رمز پیش‌فرض: <code>admin1234</code>. بعد از ورود می‌توانی رمز را عوض کنی. این رمز فقط در مرورگر تو ذخیره می‌شود و امنیت واقعی ندارد.</p>
-      <form id="loginForm" class="page-form">
-        <label>رمز ورود
-          <input type="password" id="loginPass" autocomplete="current-password" placeholder="رمز را وارد کن" required>
-        </label>
-        <p class="admin-error" id="loginError" hidden>رمز اشتباه است.</p>
-        <button type="submit" class="btn btn-primary">ورود</button>
-      </form>
+      <h1>ورود به لایت‌کرفت</h1>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth="admin">پنل مدیر</button>
+        <button type="button" class="auth-tab" data-auth="user">حساب شخصی</button>
+      </div>
+
+      <div id="adminLoginPane">
+        <p>با ایمیل مدیر و کد شخصی وارد شو.</p>
+        <form id="loginForm" class="page-form">
+          <label>ایمیل مدیر
+            <input type="email" id="loginEmail" dir="ltr" autocomplete="username" placeholder="admin@litecraft.ir" required>
+          </label>
+          <label>کد شخصی
+            <input type="password" id="loginPass" autocomplete="current-password" placeholder="کد شخصی" required>
+          </label>
+          <p class="admin-error" id="loginError" hidden>ایمیل یا کد شخصی درست نیست.</p>
+          <button type="submit" class="btn btn-primary">ورود به پنل مدیر</button>
+          <p class="admin-hint">مقدار پیش‌فرض: <code>admin@litecraft.ir</code> و <code>admin1234</code>. در تب تنظیمات عوضشان کن.</p>
+        </form>
+      </div>
+
+      <div id="userLoginPane" hidden>
+        <p>با ایمیل و کد شخصی خودت ثبت‌نام کن یا وارد شو.</p>
+        <form id="userRegisterForm" class="page-form">
+          <h3>ثبت‌نام</h3>
+          <label>ایمیل
+            <input type="email" id="regEmail" dir="ltr" placeholder="name@example.com" required>
+          </label>
+          <label>کد شخصی (حداقل ۴ کاراکتر)
+            <input type="password" id="regCode" minlength="4" autocomplete="new-password" required>
+          </label>
+          <p class="admin-error" id="regError" hidden></p>
+          <button type="submit" class="btn btn-primary">ساخت حساب</button>
+        </form>
+        <form id="userLoginForm" class="page-form">
+          <h3>ورود</h3>
+          <label>ایمیل
+            <input type="email" id="userEmail" dir="ltr" placeholder="name@example.com" required>
+          </label>
+          <label>کد شخصی
+            <input type="password" id="userCode" autocomplete="current-password" required>
+          </label>
+          <p class="admin-error" id="userError" hidden></p>
+          <button type="submit" class="btn btn-ghost">ورود به حساب شخصی</button>
+        </form>
+        <p class="admin-hint">حساب شخصی فقط در این مرورگر ذخیره می‌شود و به سرور وصل نیست.</p>
+      </div>
     </section>
+
+    <div id="userApp" hidden>
+      <section class="admin-card">
+        <div class="admin-panel-head">
+          <h2>حساب شخصی</h2>
+          <button type="button" class="btn btn-ghost" id="userLogoutBtn">خروج</button>
+        </div>
+        <p id="userWelcome"></p>
+        <h3>ادان‌های ذخیره‌شده</h3>
+        <div id="userSavedList"></div>
+      </section>
+    </div>
 
     <div id="adminApp" hidden>
       <section class="admin-stats" id="statsRow"></section>
@@ -134,12 +184,38 @@
 
       <section class="admin-panel" id="tab-settings" hidden>
         <div class="admin-card">
-          <h2>تغییر رمز پنل</h2>
+          <h2>اتصال به گیت‌هاب (ذخیره برای همه)</h2>
+          <p>با توکن گیت‌هاب، تغییرات ادان‌ها در فایل <code>addons.json</code> مخزن ذخیره می‌شود و همه بازدیدکننده‌ها آن را می‌بینند. توکن فقط در همین مرورگر نگه داشته می‌شود.</p>
+          <form id="ghForm" class="page-form">
+            <div class="form-grid">
+              <label>نام کاربری گیت‌هاب
+                <input id="ghOwner" dir="ltr" placeholder="sanazbazrafkan14-cmd" required>
+              </label>
+              <label>نام مخزن
+                <input id="ghRepo" dir="ltr" placeholder="index.html" required>
+              </label>
+              <label>شاخه
+                <input id="ghBranch" dir="ltr" placeholder="main" required>
+              </label>
+              <label>توکن گیت‌هاب (Fine-grained)
+                <input id="ghToken" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_...">
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary">ذخیره اتصال</button>
+            <p class="admin-hint" id="ghStatus"></p>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h2>ایمیل و کد شخصی مدیر</h2>
           <form id="passForm" class="page-form">
-            <label>رمز جدید (حداقل ۶ کاراکتر)
-              <input type="password" id="newPass" minlength="6" required autocomplete="new-password">
+            <label>ایمیل مدیر
+              <input type="email" id="adminEmail" dir="ltr" required>
             </label>
-            <button type="submit" class="btn btn-primary">ذخیره رمز</button>
+            <label>کد شخصی جدید (حداقل ۶ کاراکتر)
+              <input type="password" id="newPass" minlength="6" autocomplete="new-password" placeholder="برای تغییر پر کن">
+            </label>
+            <button type="submit" class="btn btn-primary">ذخیره</button>
           </form>
         </div>
 
@@ -169,6 +245,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="data.js?v=1"></script>
-  <script src="admin.js?v=1"></script>
+  <script src="admin.js?v=2"></script>
 </body>
 </html>

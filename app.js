@@ -35,8 +35,8 @@ function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* ignore */ }
 }
 
-/* Admin changes saved in this browser */
-(function applyAdminChanges() {
+/* Admin changes saved in this browser (used when GitHub publish is not set) */
+function applyAdminChanges() {
   const deleted = load("litecraft-admin-deleted", []);
   const overrides = load("litecraft-admin-addons", []);
   if (!deleted.length && !overrides.length) return;
@@ -48,7 +48,7 @@ function save(key, value) {
   });
   ADDONS.length = 0;
   ADDONS.push(...map.values());
-})();
+}
 
 const state = {
   query: "",
@@ -612,11 +612,40 @@ $("#themeToggle").addEventListener("click", () => {
 
 /* ---------- Init ---------- */
 
-fillSelects();
-renderFeatured();
-renderCategories();
-renderCards();
-renderRows();
-renderUpdates();
-renderSaved();
-renderHistory();
+async function loadPublishedAddons() {
+  try {
+    const res = await fetch("addons.json?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || !Array.isArray(data.addons) || !data.addons.length) return;
+    ADDONS.length = 0;
+    ADDONS.push(...data.addons.map((a) => ({
+      ...a,
+      gallery: Array.isArray(a.gallery) && a.gallery.length ? a.gallery : [a.image, "assets/thumb-4.svg", "assets/thumb-2.svg"]
+    })));
+  } catch (e) { /* keep built-in data */ }
+}
+
+async function init() {
+  fillSelects();
+  renderFeatured();
+  renderCategories();
+  renderCards();
+  renderRows();
+  renderUpdates();
+  renderSaved();
+  renderHistory();
+  await loadPublishedAddons();
+  applyAdminChanges();
+  fillSelects();
+  renderFeatured();
+  renderCategories();
+  renderCards();
+  renderRows();
+  renderUpdates();
+  renderSaved();
+  renderHistory();
+  if (modalItem && !$("#modal").hidden) openDetail(modalItem.id);
+}
+
+init();
