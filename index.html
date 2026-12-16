@@ -11,10 +11,8 @@
   <meta property="og:description" content="دانلود ادان، مود، شیدر و اخبار ماینکرفت بدراک به زبان فارسی.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#0b5fd7">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 
@@ -175,7 +173,7 @@
         <h2 id="popularTitle">محبوب‌ترین ادان‌ها</h2>
         <a class="see-all" href="#list" data-sort-jump="popular">همه</a>
       </div>
-      <div class="cards" id="popularCards"></div>
+      <div class="row-list" id="popularCards"></div>
     </section>
 
     <section class="section" id="mostViewed" aria-labelledby="viewedTitle">
@@ -183,14 +181,14 @@
         <h2 id="viewedTitle">پربازدیدترین ادان‌ها</h2>
         <a class="see-all" href="#list" data-sort-jump="downloads">همه</a>
       </div>
-      <div class="cards" id="viewedCards"></div>
+      <div class="row-list" id="viewedCards"></div>
     </section>
 
     <section class="section" id="suggested" aria-labelledby="suggestedTitle">
       <div class="section-head">
         <h2 id="suggestedTitle">ادان‌های پیشنهادی</h2>
       </div>
-      <div class="cards" id="suggestedCards"></div>
+      <div class="row-list" id="suggestedCards"></div>
     </section>
 
     <section class="section" id="updates" aria-labelledby="updatesTitle">
@@ -273,6 +271,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

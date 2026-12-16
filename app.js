@@ -145,7 +145,7 @@ function cardMarkup(item) {
   return `
     <article class="card">
       <div class="card-media" data-open="${item.id}">
-        <img src="${item.image}" width="800" height="450" alt="${esc(item.title)}">
+        <img src="${item.image}" width="800" height="450" alt="${esc(item.title)}" decoding="async">
         <span class="card-cat">${CATEGORIES[item.category].label}</span>
         <div class="card-tags">
           ${item.tags.map((t, i) => `<span class="tag ${i === 0 ? "" : "soft"}">${esc(t)}</span>`).join("")}
@@ -167,6 +167,28 @@ function cardMarkup(item) {
           </button>
         </div>
       </div>
+    </article>`;
+}
+
+function rowItemMarkup(item) {
+  return `
+    <article class="row-item">
+      <div class="row-media" data-open="${item.id}">
+        <img src="${item.image}" width="160" height="100" alt="${esc(item.title)}" decoding="async">
+      </div>
+      <div class="row-body">
+        <h3 class="row-title" data-open="${item.id}">${esc(item.title)}</h3>
+        <div class="card-meta">
+          <span class="rating">★ ${getRating(item).toFixed(1)}</span>
+          <span class="dot">•</span>
+          <span>${getDownloads(item).toLocaleString("fa-IR")} دانلود</span>
+          <span class="dot">•</span>
+          <span>${CATEGORIES[item.category].label}</span>
+        </div>
+      </div>
+      <button type="button" class="save-btn ${bookmarked(item) ? "saved" : ""}" data-save="${item.id}" aria-label="ذخیره ${esc(item.title)}" title="ذخیره">
+        ${bookmarkSvg()}
+      </button>
     </article>`;
 }
 
@@ -199,7 +221,7 @@ function renderFeatured() {
   const item = ADDONS.find((a) => a.featured) || ADDONS[0];
   $("#featured").innerHTML = `
     <div class="featured-media" data-open="${item.id}">
-      <img src="${item.image}" width="800" height="450" alt="${esc(item.title)}">
+      <img src="${item.image}" width="800" height="450" alt="${esc(item.title)}" decoding="async">
       <span class="featured-badge">ادان ویژه</span>
     </div>
     <div class="featured-body">
@@ -235,9 +257,9 @@ function renderRows() {
   const byDownloads = [...ADDONS].sort((a, b) => getDownloads(b) - getDownloads(a)).slice(0, 3);
   const suggested = ADDONS.filter((a) => a.suggested).slice(0, 3);
 
-  $("#popularCards").innerHTML = byRating.map(cardMarkup).join("");
-  $("#viewedCards").innerHTML = byDownloads.map(cardMarkup).join("");
-  $("#suggestedCards").innerHTML = suggested.map(cardMarkup).join("");
+  $("#popularCards").innerHTML = byRating.map(rowItemMarkup).join("");
+  $("#viewedCards").innerHTML = byDownloads.map(rowItemMarkup).join("");
+  $("#suggestedCards").innerHTML = suggested.map(rowItemMarkup).join("");
 }
 
 function renderSaved() {
@@ -451,7 +473,7 @@ function openDownload(id) {
 
   $("#dlContent").innerHTML = `
     <div class="dl-head">
-      <img src="${item.image}" width="800" height="450" alt="${esc(item.title)}">
+      <img src="${item.image}" width="800" height="450" alt="${esc(item.title)}" decoding="async">
       <h3 id="dlTitle">${esc(item.title)}</h3>
     </div>
     <div class="dl-specs">
