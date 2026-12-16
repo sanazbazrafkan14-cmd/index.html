@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لایت‌کرفت | دانلود ادان و مود ماینکرفت بدراک</title>
+  <meta name="description" content="لایت‌کرفت، مرجع فارسی دانلود ادان، مود، شیدر و اخبار ماینکرفت بدراک (Minecraft Bedrock) با دسته‌بندی، امتیاز و راهنمای نصب.">
+  <link rel="canonical" href="http://LiteCraft.ir/">
+  <meta property="og:url" content="http://LiteCraft.ir/">
+  <meta property="og:title" content="لایت‌کرفت | دانلود ادان ماینکرفت بدراک">
+  <meta property="og:description" content="دانلود ادان، مود، شیدر و اخبار ماینکرفت بدراک به زبان فارسی.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b5fd7">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=4">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="topbar">
+      <div class="container topbar-inner">
+        <a href="index.html" class="brand" aria-label="لایت‌کرفت">
+          <span class="brand-mark"><img src="assets/logo.svg" width="46" height="46" alt=""></span>
+          <span class="brand-text">
+            <strong>لایت‌کرفت</strong>
+            <small>ماینکرفت بدراک</small>
+          </span>
+        </a>
+
+        <div class="search-box" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+          <input id="searchInput" type="search" placeholder="جست‌وجوی ادان، مود، شیدر ..." aria-label="جست‌وجو در سایت">
+        </div>
+
+        <div class="top-actions">
+          <button type="button" class="icon-btn" id="themeToggle" aria-label="تغییر حالت تاریک و روشن" title="حالت تاریک / روشن">
+            <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+          </button>
+          <a class="download-btn" href="#list">دانلود ادان</a>
+        </div>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="منوی اصلی">
+      <div class="container nav-inner">
+        <button type="button" class="icon-btn menu-toggle" aria-label="منوی موبایل" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <ul class="nav-list" id="navList">
+          <li><a href="#home" class="nav-link active">صفحه اصلی</a></li>
+          <li><a href="#categories" class="nav-link">دسته‌بندی‌ها</a></li>
+          <li><a href="#list" class="nav-link">ادان‌ها</a></li>
+          <li><a href="#popular" class="nav-link">محبوب‌ترین‌ها</a></li>
+          <li><a href="#updates" class="nav-link">آخرین آپدیت‌ها</a></li>
+          <li><a href="#saved" class="nav-link">ذخیره شده‌ها</a></li>
+          <li><a href="contact.html" class="nav-link">تماس با ما</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <div class="ticker" aria-label="خبر فوری">
+    <div class="container ticker-inner">
+      <span class="ticker-badge">خبر فوری</span>
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <section id="home" class="hero" aria-label="معرفی">
+      <div class="hero-text">
+        <span class="hero-pill">مرجع ادان ماینکرفت بدراک</span>
+        <h1>ادان، مود و شیدر ماینکرفت بدراک را از لایت‌کرفت دانلود کن</h1>
+        <p>فایل‌های تست‌شده و رایگان برای اندروید، ویندوز و کنسول. همراه با توضیح فارسی نصب، امتیاز کاربران و راهنمای کامل هر ادان.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#list">مشاهده ادان‌ها</a>
+          <a class="btn btn-ghost" href="#categories">دسته‌بندی‌ها</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img src="assets/thumb-1.svg" width="800" height="450" alt="">
+      </div>
+    </section>
+
+    <section class="section" id="featuredSection" aria-labelledby="featuredTitle">
+      <div class="featured" id="featured"></div>
+    </section>
+
+    <section class="section" id="categories" aria-labelledby="catTitle">
+      <div class="section-head">
+        <h2 id="catTitle">دسته‌بندی ادان‌ها</h2>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
+    </section>
+
+    <section class="section" id="list" aria-labelledby="listTitle">
+      <div class="section-head">
+        <h2 id="listTitle">ادان‌ها</h2>
+        <span class="see-all" id="resultCount"></span>
+      </div>
+
+      <form class="filters" id="filterForm" onsubmit="return false">
+        <div class="filter-row">
+          <label>
+            <span>جست‌وجو</span>
+            <input id="filterSearch" type="search" placeholder="نام ادان یا سازنده">
+          </label>
+          <label>
+            <span>دسته‌بندی</span>
+            <select id="filterCategory">
+              <option value="all">همه دسته‌ها</option>
+            </select>
+          </label>
+          <label>
+            <span>نسخه ماینکرفت</span>
+            <select id="filterVersion">
+              <option value="all">همه نسخه‌ها</option>
+            </select>
+          </label>
+          <label>
+            <span>مرتب‌سازی</span>
+            <select id="filterSort">
+              <option value="newest">جدیدترین</option>
+              <option value="popular">محبوب‌ترین</option>
+              <option value="downloads">پربازدیدترین</option>
+              <option value="rating">بیشترین امتیاز</option>
+            </select>
+          </label>
+        </div>
+      </form>
+
+      <div class="cards" id="cards"></div>
+      <div class="empty" id="emptyState" hidden>
+        <p>موردی پیدا نشد.</p>
+        <button type="button" class="btn btn-ghost" id="resetFilter">پاک کردن فیلترها</button>
+      </div>
+    </section>
+
+    <section class="section" id="popular" aria-labelledby="popularTitle">
+      <div class="section-head">
+        <h2 id="popularTitle">محبوب‌ترین ادان‌ها</h2>
+        <a class="see-all" href="#list" data-sort-jump="popular">همه</a>
+      </div>
+      <div class="cards" id="popularCards"></div>
+    </section>
+
+    <section class="section" id="mostViewed" aria-labelledby="viewedTitle">
+      <div class="section-head">
+        <h2 id="viewedTitle">پربازدیدترین ادان‌ها</h2>
+        <a class="see-all" href="#list" data-sort-jump="downloads">همه</a>
+      </div>
+      <div class="cards" id="viewedCards"></div>
+    </section>
+
+    <section class="section" id="suggested" aria-labelledby="suggestedTitle">
+      <div class="section-head">
+        <h2 id="suggestedTitle">ادان‌های پیشنهادی</h2>
+      </div>
+      <div class="cards" id="suggestedCards"></div>
+    </section>
+
+    <section class="section" id="updates" aria-labelledby="updatesTitle">
+      <div class="section-head">
+        <h2 id="updatesTitle">آخرین آپدیت‌ها و اخبار</h2>
+      </div>
+      <div class="news-list" id="updatesList"></div>
+    </section>
+
+    <section class="section" id="saved" aria-labelledby="savedTitle">
+      <div class="section-head">
+        <h2 id="savedTitle">ذخیره شده‌ها</h2>
+      </div>
+      <div class="cards" id="savedList"></div>
+      <p class="empty-inline" id="savedEmpty">هنوز موردی ذخیره نکرده‌ای. روی نشانک کنار هر کارت بزن.</p>
+    </section>
+
+    <section class="section" id="history" aria-labelledby="historyTitle">
+      <div class="section-head">
+        <h2 id="historyTitle">تاریخچه دانلود</h2>
+      </div>
+      <div class="news-list" id="historyList"></div>
+      <p class="empty-inline" id="historyEmpty">هنوز فایلی دانلود نکرده‌ای.</p>
+    </section>
+
+    <section class="section how" aria-labelledby="howTitle">
+      <h2 id="howTitle">چطور ادان نصب کنم؟</h2>
+      <ol class="steps">
+        <li><strong>دانلود کن:</strong> فایل <code>.mcpack</code> یا <code>.mcaddon</code> را از دکمه دانلود بگیر.</li>
+        <li><strong>اجرا کن:</strong> فایل را روی گوشی یا کامپیوتر باز کن تا خودکار به ماینکرفت اضافه شود.</li>
+        <li><strong>فعال کن:</strong> در جهان جدید، بخش Resource Packs یا Behavior Packs را فعال کن.</li>
+        <li><strong>لذت ببر:</strong> جهان را بساز و از ادان استفاده کن.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>لایت‌کرفت</strong>
+        <p>مرجع فارسی دانلود ادان، مود، شیدر و اخبار ماینکرفت بدراک.</p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="#categories">دسته‌بندی‌ها</a></li>
+        <li><a href="#list">همه ادان‌ها</a></li>
+        <li><a href="#updates">آخرین آپدیت‌ها</a></li>
+        <li><a href="contact.html">تماس با ما</a></li>
+        <li><a href="rules.html">قوانین و حریم خصوصی</a></li>
+      </ul>
+      <div class="footer-social">
+        <span>وب‌سایت:</span>
+        <a href="http://LiteCraft.ir" dir="ltr">LiteCraft.ir</a>
+      </div>
+    </div>
+    <div class="container copyright">
+      <p>© ۱۴۰۵ لایت‌کرفت. همه حقوق محفوظ است. این سایت وابسته به Mojang یا Microsoft نیست.</p>
+    </div>
+  </footer>
+
+  <!-- Addon detail modal -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box modal-wide" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button type="button" class="modal-close" aria-label="بستن" data-close>×</button>
+      <div class="modal-cover"><img id="modalImg" src="" width="800" height="450" alt=""></div>
+      <div class="modal-body">
+        <div id="modalContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Download modal -->
+  <div class="modal" id="downloadModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
+      <button type="button" class="modal-close" aria-label="بستن" data-close>×</button>
+      <div class="modal-body" id="dlContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=5"></script>
+</body>
+</html>

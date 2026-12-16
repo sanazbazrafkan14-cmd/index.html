@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#062f8a"/><stop offset=".55" stop-color="#2f86e8"/><stop offset="1" stop-color="#a8d8ff"/></linearGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset=".4" stop-color="#3f97ea"/><stop offset="1" stop-color="#0b4fb3"/></linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8a55"/><stop offset="1" stop-color="#16502f"/></linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <circle cx="180" cy="90" r="90" fill="#fff3b0" opacity=".22"/>
+  <rect x="150" y="60" width="60" height="60" fill="#fff6c9"/>
+  <g fill="#ffffff" opacity=".9">
+    <rect x="500" y="60" width="150" height="18"/><rect x="470" y="78" width="210" height="18"/>
+    <rect x="300" y="120" width="110" height="16"/><rect x="330" y="136" width="60" height="16"/>
+  </g>
+  <!-- distant mountains -->
+  <g fill="#1d4f8f">
+    <polygon points="0,250 140,120 280,250"/><polygon points="220,250 380,100 540,250"/><polygon points="480,250 640,130 800,250"/>
+  </g>
+  <g fill="#2c6bb5">
+    <polygon points="110,150 140,120 180,160 140,170"/><polygon points="350,140 380,100 420,150 380,160"/><polygon points="615,160 640,130 680,170 640,180"/>
+  </g>
+  <!-- hills -->
+  <rect y="250" width="800" height="40" fill="url(#hill)"/>
+  <g fill="#23774a">
+    <rect x="0" y="270" width="240" height="30"/><rect x="560" y="262" width="240" height="38"/>
+  </g>
+  <!-- waterfall cliff -->
+  <rect x="330" y="200" width="150" height="130" fill="#5f6f82"/>
+  <rect x="330" y="200" width="150" height="14" fill="#9fb2c8"/>
+  <g fill="#495a6e"><rect x="350" y="230" width="40" height="20"/><rect x="410" y="270" width="50" height="24"/><rect x="360" y="300" width="30" height="20"/></g>
+  <!-- waterfall -->
+  <rect x="372" y="216" width="56" height="130" fill="#dff4ff"/>
+  <rect x="382" y="216" width="14" height="130" fill="#ffffff"/>
+  <rect x="410" y="216" width="10" height="130" fill="#9fd8ff"/>
+  <!-- river -->
+  <rect y="330" width="800" height="120" fill="url(#river)"/>
+  <g fill="#bfe6ff" opacity=".65">
+    <rect x="60" y="356" width="110" height="8"/><rect x="260" y="384" width="140" height="8"/>
+    <rect x="520" y="360" width="120" height="8"/><rect x="640" y="410" width="120" height="8"/>
+    <rect x="360" y="420" width="70" height="8"/>
+  </g>
+  <g fill="#ffffff" opacity=".8"><rect x="366" y="336" width="68" height="8"/><rect x="352" y="352" width="96" height="6"/></g>
+  <!-- bridge -->
+  <g>
+    <rect x="180" y="296" width="10" height="54" fill="#6b4423"/>
+    <rect x="300" y="296" width="10" height="54" fill="#6b4423"/>
+    <rect x="170" y="282" width="150" height="14" fill="#9a6a35"/>
+    <rect x="170" y="282" width="150" height="5" fill="#c58f4e"/>
+    <rect x="180" y="252" width="6" height="30" fill="#6b4423"/><rect x="300" y="252" width="6" height="30" fill="#6b4423"/>
+    <rect x="176" y="252" width="134" height="6" fill="#6b4423"/>
+  </g>
+  <!-- trees left -->
+  <g>
+    <rect x="60" y="240" width="18" height="70" fill="#5a3b23"/>
+    <rect x="20" y="190" width="100" height="56" fill="#1f7a4d"/><rect x="40" y="162" width="58" height="30" fill="#33a06a"/>
+    <rect x="120" y="270" width="14" height="50" fill="#5a3b23"/>
+    <rect x="96" y="232" width="62" height="42" fill="#1f7a4d"/><rect x="108" y="214" width="36" height="20" fill="#33a06a"/>
+  </g>
+  <!-- trees right -->
+  <g>
+    <rect x="660" y="220" width="20" height="80" fill="#5a3b23"/>
+    <rect x="620" y="160" width="100" height="64" fill="#1f7a4d"/><rect x="640" y="132" width="58" height="30" fill="#33a06a"/>
+    <rect x="730" y="260" width="16" height="60" fill="#5a3b23"/>
+    <rect x="704" y="222" width="70" height="42" fill="#1f7a4d"/><rect x="718" y="204" width="40" height="20" fill="#33a06a"/>
+  </g>
+</svg>

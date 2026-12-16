@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تماس با ما | لایت‌کرفت</title>
+  <meta name="description" content="تماس با تیم لایت‌کرفت برای ارسال ادان، گزارش مشکل یا پیشنهاد.">
+  <link rel="canonical" href="http://LiteCraft.ir/contact.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=4">
+</head>
+<body>
+  <header class="site-header">
+    <div class="topbar">
+      <div class="container topbar-inner">
+        <a href="index.html" class="brand" aria-label="لایت‌کرفت">
+          <span class="brand-mark"><img src="assets/logo.svg" width="46" height="46" alt=""></span>
+          <span class="brand-text"><strong>لایت‌کرفت</strong><small>ماینکرفت بدراک</small></span>
+        </a>
+        <div class="top-actions">
+          <button type="button" class="icon-btn" id="themeToggle" aria-label="تغییر حالت تاریک و روشن">
+            <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+          </button>
+          <a class="download-btn" href="index.html">صفحه اصلی</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-card">
+      <h1>تماس با ما</h1>
+      <p>سوال، پیشنهاد یا مشکلی داری؟ فرم زیر را پر کن. اگر ادان یا مودی داری که می‌خواهی در لایت‌کرفت منتشر شود، لینک فایل را در متن بنویس.</p>
+
+      <form class="page-form" id="contactForm">
+        <label>نام
+          <input name="name" required maxlength="60" placeholder="نامت">
+        </label>
+        <label>ایمیل یا راه ارتباطی
+          <input name="email" required maxlength="120" dir="ltr" placeholder="name@example.com">
+        </label>
+        <label>پیام
+          <textarea name="message" required maxlength="1000" placeholder="پیامت را بنویس..."></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary">ارسال پیام</button>
+        <p id="contactResult" class="detail-desc" hidden></p>
+      </form>
+
+      <h2>راه‌های دیگر</h2>
+      <ul>
+        <li>نشانی وب‌سایت: <a href="http://LiteCraft.ir" dir="ltr">LiteCraft.ir</a></li>
+        <li>گزارش ادان خراب: از دکمه «گزارش ادان خراب» در صفحه هر ادان استفاده کن.</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container copyright">
+      <p>© ۱۴۰۵ لایت‌کرفت. همه حقوق محفوظ است. این سایت وابسته به Mojang یا Microsoft نیست.</p>
+    </div>
+  </footer>
+
+  <script>
+    const themeBtn = document.getElementById("themeToggle");
+    let theme = "light";
+    try { theme = localStorage.getItem("litecraft-theme") || "light"; } catch (e) {}
+    if (theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    themeBtn.addEventListener("click", () => {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (dark) document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", "dark");
+      try { localStorage.setItem("litecraft-theme", dark ? "light" : "dark"); } catch (e) {}
+    });
+
+    document.getElementById("contactForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const out = document.getElementById("contactResult");
+      out.hidden = false;
+      out.textContent = "پیام تو ثبت شد. این فرم نمایشی است و به سرور وصل نیست. برای دریافت واقعی پیام‌ها باید فرم را به سرور وصل کرد.";
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
